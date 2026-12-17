@@ -1,0 +1,47 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/datasources/driver_remote_data_source.dart';
+import '../../data/repositories/driver_repository_impl.dart';
+import '../../domain/repositories/driver_repository.dart';
+import '../../domain/usecases/create_service_usecase.dart';
+import '../../domain/usecases/create_vehicle_usecase.dart';
+import '../../domain/usecases/get_driver_profile_usecase.dart';
+import '../../domain/usecases/pause_sharing_usecase.dart';
+import '../../domain/usecases/start_sharing_usecase.dart';
+import '../../domain/usecases/stop_all_sharing_usecase.dart';
+
+final driverRemoteDataSourceProvider = Provider<DriverRemoteDataSource>((ref) {
+  return DriverRemoteDataSourceImpl();
+});
+
+final driverRepositoryProvider = Provider<DriverRepository>((ref) {
+  return DriverRepositoryImpl(
+    remoteDataSource: ref.watch(driverRemoteDataSourceProvider),
+  );
+});
+
+final getDriverProfileUseCaseProvider = Provider<GetDriverProfileUseCase>((
+  ref,
+) {
+  return GetDriverProfileUseCase(ref.watch(driverRepositoryProvider));
+});
+
+final createVehicleUseCaseProvider = Provider<CreateVehicleUseCase>((ref) {
+  return CreateVehicleUseCase(ref.watch(driverRepositoryProvider));
+});
+
+final createServiceUseCaseProvider = Provider<CreateServiceUseCase>((ref) {
+  return CreateServiceUseCase(ref.watch(driverRepositoryProvider));
+});
+
+final startSharingUseCaseProvider = Provider<StartSharingUseCase>((ref) {
+  return StartSharingUseCase(ref.watch(driverRepositoryProvider));
+});
+
+final pauseSharingUseCaseProvider = Provider<PauseSharingUseCase>((ref) {
+  return PauseSharingUseCase(ref.watch(driverRepositoryProvider));
+});
+
+final stopAllSharingUseCaseProvider = Provider<StopAllSharingUseCase>((ref) {
+  return StopAllSharingUseCase(ref.watch(driverRepositoryProvider));
+});
