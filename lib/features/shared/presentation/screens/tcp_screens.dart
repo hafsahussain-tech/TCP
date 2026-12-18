@@ -38,6 +38,25 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
     if (route.isNotEmpty) context.go(route);
   }
 
+  void back() {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+
+    if (path == '/role-selection') {
+      context.go('/login');
+      return;
+    }
+
+    final passenger =
+        path.startsWith('/passenger') ||
+        path == '/joined-services' ||
+        path == '/access-denied';
+
+    context.go(passenger ? '/passenger-home' : '/driver-home');
+  }
+
   Widget card(
     Widget child, {
     Color color = Colors.white,
@@ -45,10 +64,8 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
   }) {
     return Container(
       width: double.infinity,
-      padding: padding,
       margin: const EdgeInsets.only(bottom: 13),
       decoration: BoxDecoration(
-        color: color,
         borderRadius: BorderRadius.circular(19),
         border: Border.all(color: border),
         boxShadow: const [
@@ -59,7 +76,12 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
           ),
         ],
       ),
-      child: child,
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(19),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 
@@ -69,7 +91,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
       child: Row(
         children: [
           InkWell(
-            onTap: () => context.pop(),
+            onTap: back,
             borderRadius: BorderRadius.circular(30),
             child: Container(
               width: 40,
@@ -332,7 +354,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                   ),
                 ),
                 Text(
-                  'ABC-123 ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· White Van',
+                  'ABC-123 · White Van',
                   style: TextStyle(fontSize: 12, color: muted),
                 ),
               ],
@@ -374,28 +396,37 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: mint,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¹Ã…â€œ  $code',
-                  style: const TextStyle(
-                    color: green,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11,
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: mint,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Code: $code',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: green,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                passengers,
-                style: const TextStyle(fontSize: 11, color: muted),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  passengers,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(fontSize: 11, color: muted),
+                ),
               ),
             ],
           ),
@@ -570,22 +601,8 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                   color: active ? mint : Colors.transparent,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(item.$2, color: active ? green : muted, size: 21),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.$1,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: active ? green : muted,
-                        fontWeight: active
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ],
+                child: Center(
+                  child: Icon(item.$2, color: active ? green : muted, size: 24),
                 ),
               ),
             ),
@@ -803,7 +820,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
         ),
         card(
           const Text(
-            'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€¹Ã…â€œ  One vehicle per driver account. You can link it to multiple services.',
+            'One vehicle per driver account. You can link it to multiple services.',
             style: TextStyle(color: green, fontSize: 12),
           ),
         ),
@@ -890,7 +907,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Toyota Hiace ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ABC-123',
+                    'Toyota Hiace · ABC-123',
                     style: TextStyle(fontWeight: FontWeight.bold, color: text),
                   ),
                 ),
@@ -900,7 +917,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
           ),
           card(
             const Text(
-              'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€¹Ã…â€œ  A unique, permanent join code is generated when you create this service.',
+              'A unique, permanent join code is generated when you create this service.',
               style: TextStyle(color: green, fontSize: 12),
             ),
           ),
@@ -994,7 +1011,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
       children: [
         heading(
           'Join Code',
-          subtitle: 'Permanent ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Unique to this service',
+          subtitle: 'Permanent · Unique to this service',
         ),
         const SizedBox(height: 18),
         card(
@@ -1015,7 +1032,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Permanent ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Unique to this service',
+                'Permanent · Unique to this service',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
             ],
@@ -1073,7 +1090,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
               ),
               const SizedBox(height: 7),
               const Text(
-                'Sharing to 2 services ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Updated just now',
+                'Sharing to 2 services · Updated just now',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
               const SizedBox(height: 12),
@@ -1089,7 +1106,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 onChanged: (v) => setState(() => eveningEnabled = v),
                 title: const Text('Evening Route'),
                 subtitle: const Text(
-                  '8 passengers ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Paused',
+                  '8 passengers · Paused',
                 ),
                 activeThumbColor: green,
               ),
@@ -1154,9 +1171,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
       children: [
         heading(
           pickup ? 'Select Pickup Point' : 'Live Map',
-          subtitle: pickup
-              ? 'Search a stop or area'
-              : 'Arriving in ~8 min ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Updated 5 sec ago',
+          subtitle: pickup ? 'Search a stop or area' : 'Arriving in ~8 min · Updated 5 sec ago',
         ),
         mapPreview(pickup: pickup),
         card(
@@ -1177,7 +1192,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 ),
               ),
               Text(
-                pickup ? 'Selected on map' : 'Estimated arrival ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Updated 5 sec ago',
+                pickup ? 'Selected on map' : 'Estimated arrival · Updated 5 sec ago',
                 style: const TextStyle(color: muted, fontSize: 12),
               ),
               const SizedBox(height: 12),
@@ -1387,22 +1402,24 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 ),
               ),
               const SizedBox(width: 14),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Sara Ahmed',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: text,
-                      fontSize: 16,
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sara Ahmed',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: text,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'Passenger',
-                    style: TextStyle(color: muted, fontSize: 12),
-                  ),
-                ],
+                    Text(
+                      'Passenger',
+                      style: TextStyle(color: muted, fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1580,15 +1597,15 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ  Turn on device location',
+                  'Turn on device location',
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ  Allow TCP to use precise location',
+                  'Allow TCP to use precise location',
                 ),
                 SizedBox(height: 12),
                 Text(
-                  'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ  Check your internet connection',
+                  'Check your internet connection',
                 ),
               ],
             ),
@@ -1613,7 +1630,10 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
         for (final item in data.cards)
           card(
             Text(
-              item.replaceAll('|', ' ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· '),
+              item.replaceAll(
+                '|',
+                ' · '
+              ),
               style: const TextStyle(color: text, height: 1.5),
             ),
           ),
@@ -1750,9 +1770,6 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 onTap: () => go('/passenger-home'),
               ),
             ),
-            primaryButton('Continue as Driver', '/driver-home'),
-            const SizedBox(height: 10),
-            secondaryButton('Continue as Passenger', '/passenger-home'),
           ],
         );
       case '/join-success':
@@ -1785,7 +1802,9 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
               const ListTile(
                 leading: Icon(Icons.directions_bus, color: green),
                 title: Text('Morning Route'),
-                subtitle: Text('Toyota Hiace ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ABC-123'),
+                subtitle: Text(
+                  'Toyota Hiace · ABC-123',
+                ),
               ),
             ),
             const SizedBox(height: 35),
@@ -1837,30 +1856,6 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
             constraints: const BoxConstraints(maxWidth: 520),
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 9, 20, 0),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '9:41',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: text,
-                        ),
-                      ),
-                      Text(
-                        '5G   88%',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: text,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

@@ -30,88 +30,92 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 24),
-            child: Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: const Color(0xFFE5EBF4)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x10173F35),
-                    blurRadius: 22,
-                    offset: Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 430),
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE5EBF4)),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x10173F35),
+                      blurRadius: 20,
+                      offset: Offset(0, 7),
+                    ),
+                  ],
+                ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      height: 58,
-                      width: 58,
-                      decoration: BoxDecoration(
-                        color: AppColors.navy,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: const Icon(
-                        Icons.location_on_rounded,
-                        color: AppColors.white,
-                        size: 34,
-                      ),
-                    ),
-                    const SizedBox(height: 34),
-
-                    const Text(
-                      'Welcome back',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
+                    Center(
+                      child: Container(
+                        height: 50,
+                        width: 50,
+                        decoration: BoxDecoration(
+                          color: AppColors.navy,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: const Icon(
+                          Icons.location_on_rounded,
+                          color: AppColors.white,
+                          size: 29,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 9),
-                    const Text(
-                      'Log in to keep tracking your rides.',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: AppColors.secondaryText,
+                    const SizedBox(height: 18),
+                    const Center(
+                      child: Text(
+                        'Welcome back',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ),
-
-                    const SizedBox(height: 38),
-
+                    const SizedBox(height: 5),
+                    const Center(
+                      child: Text(
+                        'Log in to continue with TCP.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.secondaryText,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 25),
                     const Text(
                       'Email',
                       style: TextStyle(
                         color: AppColors.text,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 13,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    TextField(
+                    const SizedBox(height: 7),
+                    const TextField(
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: 'you@example.com',
+                      decoration: InputDecoration(
+                        hintText: 'Enter your email',
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                     ),
-
-                    const SizedBox(height: 22),
-
+                    const SizedBox(height: 16),
                     const Text(
                       'Password',
                       style: TextStyle(
                         color: AppColors.text,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 13,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 7),
                     TextField(
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
@@ -131,9 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
-                    const SizedBox(height: 12),
-
+                    const SizedBox(height: 5),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
@@ -147,47 +149,26 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
-                    const SizedBox(height: 22),
-
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
-                      height: 56,
+                      height: 52,
                       child: ElevatedButton(
                         onPressed: _showPreviewMessage,
                         child: const Text('Log In'),
                       ),
                     ),
-
-                    const SizedBox(height: 28),
-
-                    Row(
-                      children: [
-                        const Expanded(child: Divider(color: AppColors.border)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Text(
-                            'OR',
-                            style: TextStyle(
-                              color: AppColors.secondaryText,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        const Expanded(child: Divider(color: AppColors.border)),
-                      ],
-                    ),
-
-                    const SizedBox(height: 24),
-
+                    const SizedBox(height: 20),
                     Center(
                       child: Wrap(
                         alignment: WrapAlignment.center,
                         children: [
                           const Text(
                             'New to TCP? ',
-                            style: TextStyle(color: AppColors.secondaryText),
+                            style: TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 13,
+                            ),
                           ),
                           GestureDetector(
                             onTap: () => context.go('/signup'),
@@ -196,23 +177,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: TextStyle(
                                 color: AppColors.blue,
                                 fontWeight: FontWeight.w800,
+                                fontSize: 13,
                               ),
                             ),
                           ),
                         ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 35),
-
-                    const Center(
-                      child: Text(
-                        'TCP  â€¢  Track. Connect. Predict.',
-                        style: TextStyle(
-                          color: AppColors.secondaryText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
                       ),
                     ),
                   ],
