@@ -7,8 +7,9 @@ import '../../features/authentication/presentation/screens/forgot_password_scree
 import '../../features/authentication/presentation/screens/role_selection_screen.dart';
 import '../../features/shared/domain/models/tcp_screen_data.dart';
 import '../../features/shared/presentation/screens/tcp_screens.dart';
+import '../../features/authentication/presentation/screens/reset_password_screen.dart';
 
-const _publicRoutes = ['/', '/login', '/signup', '/forgot-password'];
+const _publicRoutes = ['/', '/login', '/signup', '/forgot-password', '/reset-password',];
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -39,6 +40,11 @@ final GoRouter appRouter = GoRouter(
       path: '/forgot-password',
       name: 'forgot-password',
       builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/reset-password',
+      name: 'reset-password',
+      builder: (context, state) => const ResetPasswordScreen(),
     ),
     GoRoute(
       path: '/role-selection',

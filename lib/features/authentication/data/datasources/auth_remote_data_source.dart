@@ -1,5 +1,4 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../../core/errors/app_exception.dart';
 import '../models/user_model.dart';
 
@@ -16,6 +15,7 @@ abstract class AuthRemoteDataSource {
   Future<UserModel?> getCurrentUser();
   Future<void> saveRole(String role);
   Future<void> sendPasswordReset(String email);
+  Future<void> updatePassword(String newPassword);
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -108,7 +108,22 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> sendPasswordReset(String email) async {
     try {
-      await client.auth.resetPasswordForEmail(email.trim());
+      await client.auth.resetPasswordForEmail(email.trim(),redirectTo: 'tcp://auth/reset-password',);
+    } on AuthException catch (e) {
+      throw AppException(message: _friendlyMessage(e), code: e.code);
+    }
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    if (client.auth.currentSession == null) {
+      throw const AppException(
+        message:
+            'This reset link is invalid or has expired. Please request a new one.',
+      );
+    }
+    try {
+      await client.auth.updateUser(UserAttributes(password: newPassword));
     } on AuthException catch (e) {
       throw AppException(message: _friendlyMessage(e), code: e.code);
     }
@@ -143,6 +158,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         return 'Password is too weak. Use at least 8 characters.';
       case 'over_email_send_rate_limit':
         return 'Too many emails sent. Please wait a few minutes.';
+      case 'same_password':
+        return 'New password must be different from the old one.';
       default:
         return e.message;
     }
