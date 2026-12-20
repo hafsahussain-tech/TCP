@@ -26,7 +26,15 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> logout() {
-    return remoteDataSource.logout();
-  }
+  Future<void> logout() => remoteDataSource.logout();
+
+  @override
+  Future<AppUser?> getCurrentUser() => remoteDataSource.getCurrentUser();
+
+  @override
+  Future<void> saveRole(String role) => remoteDataSource.saveRole(role);
+
+  @override
+  Future<void> sendPasswordReset(String email) =>
+      remoteDataSource.sendPasswordReset(email);
 }
