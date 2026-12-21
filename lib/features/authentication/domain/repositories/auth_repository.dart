@@ -10,4 +10,8 @@ abstract class AuthRepository {
   });
 
   Future<void> logout();
+  Future<AppUser?> getCurrentUser();
+  Future<void> saveRole(String role);
+  Future<void> sendPasswordReset(String email);
+  Future<void> updatePassword(String newPassword);
 }

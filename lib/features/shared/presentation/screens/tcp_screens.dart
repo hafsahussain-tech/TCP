@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:tcp/app/theme/app_colors.dart';
 import 'package:tcp/features/shared/domain/models/tcp_screen_data.dart';
 import 'package:tcp/features/driver/presentation/screens/driver_home_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tcp/features/authentication/presentation/providers/auth_providers.dart';
 
 class TcpFeatureScreen extends StatefulWidget {
   final TcpScreenData data;
@@ -33,6 +35,12 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
 
   TcpScreenData get data => widget.data;
   String get path => data.path;
+
+  Future<void> logout() async {
+    await ProviderScope.containerOf(context).read(logoutUseCaseProvider).call();
+    if (!mounted) return;
+    context.go('/login');
+  }
 
   void go(String route) {
     if (route.isNotEmpty) context.go(route);
@@ -1457,7 +1465,14 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
             ],
           ),
         ),
-        secondaryButton('Log Out', '/login'),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: OutlinedButton(
+            onPressed: logout,
+            child: const Text('Log Out'),
+          ),
+        ),
       ],
     );
   }

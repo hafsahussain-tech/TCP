@@ -1,9 +1,35 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tcp/app/theme/app_colors.dart';
+import 'package:tcp/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:tcp/features/authentication/presentation/utils/auth_navigation.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends ConsumerState<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _checkSession();
+  }
+
+  Future<void> _checkSession() async {
+    await Future.delayed(const Duration(milliseconds: 1500));
+    if (!mounted) return;
+    try {
+      final user = await ref.read(getCurrentUserUseCaseProvider).call();
+      if (!mounted || user == null) return;
+      context.go(homeRouteFor(user));
+    } catch (_) {
+      // Stay on splash. The user can tap "Get Started".
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +52,7 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
           ),
-
+          
           Positioned(
             top: -130,
             right: -100,
