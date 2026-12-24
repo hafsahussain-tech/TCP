@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tcp/app/theme/app_colors.dart';
 import 'package:tcp/features/shared/domain/models/tcp_screen_data.dart';
 import 'package:tcp/features/driver/presentation/screens/driver_home_screen.dart';
+import 'package:tcp/features/driver/presentation/screens/vehicle_list_screen.dart';
+import 'package:tcp/features/driver/presentation/screens/services_list_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tcp/features/authentication/presentation/providers/auth_providers.dart';
 
@@ -37,9 +40,57 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
   String get path => data.path;
 
   Future<void> logout() async {
-    await ProviderScope.containerOf(context).read(logoutUseCaseProvider).call();
-    if (!mounted) return;
-    context.go('/login');
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: const Text(
+            'Log Out?',
+            style: TextStyle(fontWeight: FontWeight.w800, color: text),
+          ),
+          content: const Text(
+            'Are you sure you want to log out of your account?',
+            style: TextStyle(color: muted, height: 1.5),
+          ),
+          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+          actions: [
+            OutlinedButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('No'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Yes, Log Out'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout != true || !mounted) return;
+
+    try {
+      await ProviderScope.containerOf(context)
+          .read(logoutUseCaseProvider)
+          .call();
+
+      if (!mounted) return;
+      context.go('/login');
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to log out. Please try again.')),
+      );
+    }
   }
 
   void go(String route) {
@@ -94,8 +145,22 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
   }
 
   Widget heading(String title, {String? subtitle, String? status}) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 15, bottom: 18),
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8, bottom: 16),
+      padding: const EdgeInsets.fromLTRB(15, 15, 15, 15),
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.75)),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 15,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           InkWell(
@@ -108,7 +173,11 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_back, color: green, size: 20),
+              child: const Icon(
+                Icons.arrow_back_rounded,
+                color: AppColors.navy,
+                size: 21,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -119,23 +188,25 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 21,
+                    fontSize: 19,
                     fontWeight: FontWeight.w800,
-                    color: text,
+                    color: AppColors.navy,
                   ),
                 ),
-                if (subtitle != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      subtitle,
-                      style: const TextStyle(fontSize: 12, color: muted),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.secondaryText,
                     ),
                   ),
+                ],
               ],
             ),
           ),
-          if (status != null) statusPill(status),
+          if (status != null) ...[const SizedBox(width: 6), statusPill(status)],
         ],
       ),
     );
@@ -362,7 +433,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                   ),
                 ),
                 Text(
-                  'ABC-123 · White Van',
+                  'ABC-123 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· White Van',
                   style: TextStyle(fontSize: 12, color: muted),
                 ),
               ],
@@ -702,21 +773,78 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Good morning',
-          style: TextStyle(color: muted, fontSize: 12),
+        const SizedBox(height: 8),
+
+        // Welcome header
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Good morning,',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Your Rides',
+                    style: TextStyle(
+                      fontSize: 25,
+                      color: text,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Material(
+              color: Colors.white,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => go('/notifications'),
+                child: const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    color: green,
+                    size: 23,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        const Text(
-          'Your Rides',
-          style: TextStyle(
-            fontSize: 24,
-            color: text,
-            fontWeight: FontWeight.w800,
+
+        const SizedBox(height: 22),
+
+        // Next arrival card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.navy, Color(0xFF244D80)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(23),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shadowStrong,
+                blurRadius: 18,
+                offset: Offset(0, 7),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 18),
-        card(
-          Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -725,159 +853,376 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                     child: Text(
                       'NEXT ARRIVAL',
                       style: TextStyle(
+                        color: Colors.white70,
                         fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: green,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
                       ),
                     ),
                   ),
-                  statusPill('LIVE'),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.circle, color: Color(0xFF55E0C0), size: 7),
+                        SizedBox(width: 6),
+                        Text(
+                          'LIVE',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 18),
               const Text(
                 'Morning Route',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: text,
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 4),
-              const Row(
+              const SizedBox(height: 2),
+              const Text(
+                'Your driver is on the way',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    '~8 min',
+                  const Text(
+                    '~8',
                     style: TextStyle(
-                      fontSize: 31,
+                      color: Colors.white,
+                      fontSize: 48,
+                      height: 1,
                       fontWeight: FontWeight.w900,
-                      color: green,
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 6, left: 5),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 7, bottom: 7),
                     child: Text(
-                      'estimated',
-                      style: TextStyle(fontSize: 11, color: muted),
+                      'MINUTES',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      ),
                     ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.directions_bus_rounded,
+                    size: 48,
+                    color: Colors.white.withValues(alpha: 0.85),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              primaryButton('View Live Location', '/passenger-live-map'),
+              const SizedBox(height: 8),
+              const Text(
+                'Estimated arrival ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Time may change',
+                style: TextStyle(color: Colors.white70, fontSize: 11),
+              ),
+              const SizedBox(height: 19),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: () => go('/passenger-live-map'),
+                  icon: const Icon(Icons.location_on_outlined, size: 19),
+                  label: const Text(
+                    'View Live Location',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.navy,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
-          color: mint,
         ),
-        secondaryButton('Join New Service', '/join-service'),
+
+        // Pickup point
+        card(
+          Row(
+            children: [
+              Container(
+                height: 46,
+                width: 46,
+                decoration: BoxDecoration(
+                  color: mint,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.location_on_outlined,
+                  color: green,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'YOUR PICKUP POINT',
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Block 7 Bus Stop',
+                      style: TextStyle(
+                        color: text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () => go('/pickup-point'),
+                icon: const Icon(Icons.edit_outlined, color: green, size: 20),
+                tooltip: 'Change pickup point',
+              ),
+            ],
+          ),
+        ),
+
+        // Join service
+        InkWell(
+          onTap: () => go('/join-service'),
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 22),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: border),
+            ),
+            child: const Row(
+              children: [
+                CircleAvatar(
+                  radius: 21,
+                  backgroundColor: mint,
+                  child: Icon(Icons.add_rounded, color: green),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Join a New Service',
+                        style: TextStyle(
+                          color: text,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Enter a service code to join',
+                        style: TextStyle(color: muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: muted),
+              ],
+            ),
+          ),
+        ),
+
+        // Joined services heading
         sectionTitle(
           'Joined Services',
           action: 'See all',
           route: '/joined-services',
         ),
-        serviceCard(
-          'Morning Route',
-          'Toyota Hiace',
-          'LIVE',
-          'ETA ~8 min',
-          route: '/passenger-service-details',
+
+        // Morning service
+        card(
+          InkWell(
+            onTap: () => go('/passenger-service-details'),
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 43,
+                  height: 43,
+                  decoration: BoxDecoration(
+                    color: mint,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.directions_bus_outlined,
+                    color: green,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Morning Route',
+                        style: TextStyle(
+                          color: text,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Toyota Hiace ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ETA ~8 min',
+                        style: TextStyle(color: muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                statusPill('LIVE'),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, color: muted, size: 19),
+              ],
+            ),
+          ),
         ),
-        serviceCard(
-          'Evening Route',
-          'Toyota Hiace',
-          'PAUSED',
-          'Driver paused sharing',
-          route: '/passenger-service-details',
+
+        // Evening service
+        card(
+          InkWell(
+            onTap: () => go('/passenger-service-details'),
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 43,
+                  height: 43,
+                  decoration: BoxDecoration(
+                    color: AppColors.warningBackground,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.directions_bus_outlined,
+                    color: amber,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Evening Route',
+                        style: TextStyle(
+                          color: text,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Toyota Hiace ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Driver paused',
+                        style: TextStyle(color: muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                statusPill('PAUSED'),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, color: muted, size: 19),
+              ],
+            ),
+          ),
         ),
-        serviceCard(
-          'Weekend Route',
-          'Toyota Hiace',
-          'OFFLINE',
-          'Driver is offline',
-          route: '/tracking-status',
+
+        // Weekend service
+        card(
+          InkWell(
+            onTap: () => go('/tracking-status'),
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 43,
+                  height: 43,
+                  decoration: BoxDecoration(
+                    color: AppColors.neutralBackground,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.directions_bus_outlined,
+                    color: muted,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Weekend Route',
+                        style: TextStyle(
+                          color: text,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Toyota Hiace ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Driver offline',
+                        style: TextStyle(color: muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                statusPill('OFFLINE'),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, color: muted, size: 19),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 
   Widget vehicleList() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'My Vehicles',
-          style: TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w800,
-            color: text,
-          ),
-        ),
-        const SizedBox(height: 18),
-        card(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              vehicleCard(),
-              infoRow('Type', 'Van'),
-              infoRow('Color', 'White'),
-              infoRow('Linked services', '2'),
-              secondaryButton('Edit Vehicle', '/edit-vehicle'),
-            ],
-          ),
-        ),
-        card(
-          const Text(
-            'One vehicle per driver account. You can link it to multiple services.',
-            style: TextStyle(color: green, fontSize: 12),
-          ),
-        ),
-        sectionTitle('Linked services'),
-        serviceCard('Morning Route', 'TCP-7K2M', 'LIVE', 'Code TCP-7K2M'),
-        serviceCard('Evening Route', 'TCP-9Q4X', 'PAUSED', 'Code TCP-9Q4X'),
-      ],
-    );
+    return VehicleListScreen(onNavigate: go);
   }
 
   Widget servicesList() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'My Services',
-          style: TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w800,
-            color: text,
-          ),
-        ),
-        const SizedBox(height: 18),
-        serviceCard(
-          'Morning Route',
-          'TCP-7K2M',
-          'LIVE',
-          '12 passengers',
-          action: 'Pause',
-          route: '/pause-service',
-        ),
-        serviceCard(
-          'Evening Route',
-          'TCP-9Q4X',
-          'PAUSED',
-          '8 passengers',
-          action: 'Resume',
-          route: '/service-details',
-        ),
-        serviceCard(
-          'Weekend Route',
-          'TCP-3M8D',
-          'OFFLINE',
-          '5 passengers',
-          route: '/service-details',
-        ),
-        primaryButton('Create Service', '/create-service'),
-      ],
-    );
+    return ServicesListScreen(onNavigate: go);
   }
 
   Widget formScreen() {
@@ -915,7 +1260,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Toyota Hiace · ABC-123',
+                    'Toyota Hiace ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ABC-123',
                     style: TextStyle(fontWeight: FontWeight.bold, color: text),
                   ),
                 ),
@@ -1019,7 +1364,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
       children: [
         heading(
           'Join Code',
-          subtitle: 'Permanent · Unique to this service',
+          subtitle: 'Permanent ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Unique to this service',
         ),
         const SizedBox(height: 18),
         card(
@@ -1040,7 +1385,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Permanent · Unique to this service',
+                'Permanent ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Unique to this service',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
             ],
@@ -1098,7 +1443,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
               ),
               const SizedBox(height: 7),
               const Text(
-                'Sharing to 2 services · Updated just now',
+                'Sharing to 2 services ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Updated just now',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
               const SizedBox(height: 12),
@@ -1114,7 +1459,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 onChanged: (v) => setState(() => eveningEnabled = v),
                 title: const Text('Evening Route'),
                 subtitle: const Text(
-                  '8 passengers · Paused',
+                  '8 passengers ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Paused',
                 ),
                 activeThumbColor: green,
               ),
@@ -1176,76 +1521,263 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
 
   Widget mapScreen({bool pickup = false}) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         heading(
-          pickup ? 'Select Pickup Point' : 'Live Map',
-          subtitle: pickup ? 'Search a stop or area' : 'Arriving in ~8 min · Updated 5 sec ago',
+          pickup ? 'Select Pickup Point' : 'Live Tracking',
+          subtitle: pickup
+              ? 'Choose your preferred pickup location'
+              : 'Morning Route ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Real-time tracking',
+          status: pickup ? null : 'LIVE',
         ),
+
+        // Map preview
         mapPreview(pickup: pickup),
-        card(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                pickup ? 'Pickup point' : 'Arriving in',
-                style: const TextStyle(color: muted, fontSize: 12),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                pickup ? 'Block 7 Bus Stop' : '~8 min',
-                style: const TextStyle(
-                  color: green,
-                  fontSize: 27,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              Text(
-                pickup ? 'Selected on map' : 'Estimated arrival · Updated 5 sec ago',
-                style: const TextStyle(color: muted, fontSize: 12),
-              ),
-              const SizedBox(height: 12),
-              if (!pickup)
-                Row(
+
+        if (!pickup) ...[
+          // ETA information
+          card(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
                   children: [
-                    Expanded(
-                      child: card(
-                        const Text(
-                          '2.4 km away',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: text,
-                          ),
-                        ),
-                        color: pale,
+                    Icon(Icons.access_time_rounded, color: green, size: 19),
+                    SizedBox(width: 8),
+                    Text(
+                      'ESTIMATED ARRIVAL',
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: card(
-                        const Text(
-                          'Toyota Hiace',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: text,
-                          ),
-                        ),
-                        color: pale,
+                    Spacer(),
+                    Text(
+                      'LIVE',
+                      style: TextStyle(
+                        color: green,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
                 ),
-              if (pickup)
-                const Text(
-                  'Drag the map or search to move your pickup point.',
-                  style: TextStyle(color: muted, fontSize: 12),
+                const SizedBox(height: 12),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '~8',
+                      style: TextStyle(
+                        color: green,
+                        fontSize: 42,
+                        height: 1,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(left: 7, bottom: 5),
+                      child: Text(
+                        'MINUTES',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-            ],
+                const SizedBox(height: 7),
+                const Text(
+                  'Estimated arrival ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Time may change',
+                  style: TextStyle(color: muted, fontSize: 11),
+                ),
+                const SizedBox(height: 15),
+                Container(
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: mint,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 0.68,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: green,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+
+          // Vehicle details
+          card(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'YOUR RIDE',
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Container(
+                      height: 48,
+                      width: 48,
+                      decoration: BoxDecoration(
+                        color: mint,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.directions_bus_rounded,
+                        color: green,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Toyota Hiace',
+                            style: TextStyle(
+                              color: text,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'ABC-123 ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· White Van',
+                            style: TextStyle(color: muted, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                    statusPill('LIVE'),
+                  ],
+                ),
+                const Divider(height: 25, color: border),
+                infoRow('Service', 'Morning Route'),
+                infoRow('Distance remaining', '2.4 km'),
+                infoRow('Location status', 'Sharing live'),
+              ],
+            ),
+          ),
+
+          // Pickup point
+          card(
+            Row(
+              children: [
+                Container(
+                  height: 43,
+                  width: 43,
+                  decoration: BoxDecoration(
+                    color: mint,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(Icons.location_on_rounded, color: green),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'YOUR PICKUP POINT',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Block 7 Bus Stop',
+                        style: TextStyle(
+                          color: text,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => go('/pickup-point'),
+                  tooltip: 'Change pickup point',
+                  icon: const Icon(Icons.edit_outlined, color: green, size: 19),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
+          // Pickup point selection details
+          card(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'SELECTED PICKUP POINT',
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Row(
+                  children: [
+                    Icon(Icons.location_on_rounded, color: green, size: 23),
+                    SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'Block 7 Bus Stop',
+                        style: TextStyle(
+                          color: text,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Move the map or search to select your preferred stop.',
+                  style: TextStyle(color: muted, fontSize: 12, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ],
+
+        const SizedBox(height: 5),
         primaryButton(
-          pickup ? 'Confirm Pickup Point' : 'Update Pickup Point',
+          pickup ? 'Confirm Pickup Point' : 'Change Pickup Point',
           pickup ? '/eta-settings' : '/pickup-point',
         ),
+        if (pickup) ...[
+          const SizedBox(height: 10),
+          secondaryButton('Cancel', '/passenger-live-map'),
+        ],
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -1391,40 +1923,73 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
   }
 
   Widget profile() {
+    final user = Supabase.instance.client.auth.currentUser;
+    final email = user?.email ?? '';
+    final metadataName =
+        user?.userMetadata?['full_name']?.toString().trim() ?? '';
+
+    final displayName = metadataName.isNotEmpty
+        ? metadataName
+        : (email.contains('@') ? email.split('@').first : 'User');
+
+    final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U';
+
+    final role = path.startsWith('/driver') ? 'Driver' : 'Passenger';
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        heading('Profile'),
-        card(
-          Row(
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 8, bottom: 16),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.lightBlue,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.75)),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 15,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
             children: [
-              const CircleAvatar(
-                radius: 29,
-                backgroundColor: mint,
-                child: Text(
-                  'S',
-                  style: TextStyle(
-                    color: green,
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                  ),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: AppColors.navy,
+                  size: 22,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sara Ahmed',
+                      'My Profile',
                       style: TextStyle(
+                        fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: text,
-                        fontSize: 16,
+                        color: AppColors.navy,
                       ),
                     ),
+                    SizedBox(height: 4),
                     Text(
-                      'Passenger',
-                      style: TextStyle(color: muted, fontSize: 12),
+                      'Manage your personal information',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.secondaryText,
+                      ),
                     ),
                   ],
                 ),
@@ -1432,47 +1997,207 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
             ],
           ),
         ),
-        card(
-          Column(
+        // Profile information card
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 20),
+          padding: const EdgeInsets.all(21),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.navy, Color(0xFF263F65)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 18,
+                offset: Offset(0, 7),
+              ),
+            ],
+          ),
+          child: Row(
             children: [
-              ListTile(
-                leading: const Icon(Icons.person_outline, color: green),
-                title: const Text('Edit Profile'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => go('/edit-profile'),
+              Container(
+                width: 66,
+                height: 66,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.35),
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 27,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
-              ListTile(
-                leading: const Icon(Icons.notifications_none, color: green),
-                title: const Text('Notifications'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => go('/notifications'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.location_on_outlined, color: green),
-                title: Text('Location Permission'),
-                trailing: Icon(Icons.chevron_right),
-              ),
-              const ListTile(
-                leading: Icon(Icons.shield_outlined, color: green),
-                title: Text('Privacy & Security'),
-                trailing: Icon(Icons.chevron_right),
-              ),
-              const ListTile(
-                leading: Icon(Icons.help_outline, color: green),
-                title: Text('Help & Support'),
-                trailing: Icon(Icons.chevron_right),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        role,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: OutlinedButton(
-            onPressed: logout,
-            child: const Text('Log Out'),
+
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10, left: 3),
+          child: Text(
+            'ACCOUNT SETTINGS',
+            style: TextStyle(
+              color: muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
+            ),
           ),
         ),
+
+        card(
+          Column(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 5),
+                leading: const Icon(Icons.person_outline, color: green),
+                title: const Text(
+                  'Edit Profile',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Update your personal information'),
+                trailing: const Icon(Icons.chevron_right, color: muted),
+                onTap: () => context.push('/edit-profile'),
+              ),
+              const Divider(height: 1, color: border),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 5),
+                leading: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: green,
+                ),
+                title: const Text(
+                  'Notifications',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Manage your notification preferences'),
+                trailing: const Icon(Icons.chevron_right, color: muted),
+                onTap: () => context.push('/notifications'),
+              ),
+              const Divider(height: 1, color: border),
+              const ListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: 5),
+                leading: Icon(Icons.location_on_outlined, color: green),
+                title: Text(
+                  'Location Permission',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text('Location access settings'),
+                trailing: Icon(Icons.chevron_right, color: muted),
+              ),
+              const Divider(height: 1, color: border),
+              const ListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: 5),
+                leading: Icon(Icons.shield_outlined, color: green),
+                title: Text(
+                  'Privacy & Security',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text('Keep your account secure'),
+                trailing: Icon(Icons.chevron_right, color: muted),
+              ),
+              const Divider(height: 1, color: border),
+              const ListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: 5),
+                leading: Icon(Icons.help_outline_rounded, color: green),
+                title: Text(
+                  'Help & Support',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text('Get assistance with TCP'),
+                trailing: Icon(Icons.chevron_right, color: muted),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+        ),
+
+        const SizedBox(height: 5),
+
+        SizedBox(
+          width: double.infinity,
+          height: 54,
+          child: OutlinedButton.icon(
+            onPressed: logout,
+            icon: const Icon(Icons.logout_rounded, color: red),
+            label: const Text(
+              'Log Out',
+              style: TextStyle(
+                color: red,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: BorderSide(color: red.withValues(alpha: 0.35)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
       ],
     );
   }
@@ -1611,17 +2336,11 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
             const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Turn on device location',
-                ),
+                Text('Turn on device location'),
                 SizedBox(height: 12),
-                Text(
-                  'Allow TCP to use precise location',
-                ),
+                Text('Allow TCP to use precise location'),
                 SizedBox(height: 12),
-                Text(
-                  'Check your internet connection',
-                ),
+                Text('Check your internet connection'),
               ],
             ),
           ),
@@ -1647,7 +2366,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
             Text(
               item.replaceAll(
                 '|',
-                ' · '
+                ' ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ',
               ),
               style: const TextStyle(color: text, height: 1.5),
             ),
@@ -1818,7 +2537,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 leading: Icon(Icons.directions_bus, color: green),
                 title: Text('Morning Route'),
                 subtitle: Text(
-                  'Toyota Hiace · ABC-123',
+                  'Toyota Hiace ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ABC-123',
                 ),
               ),
             ),

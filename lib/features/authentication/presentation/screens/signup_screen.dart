@@ -36,16 +36,17 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _signup() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     try {
-      await ref.read(signupUseCaseProvider).call(
+      await ref
+          .read(signupUseCaseProvider)
+          .call(
             fullName: _nameController.text.trim(),
             email: _emailController.text.trim(),
             password: _passwordController.text,
@@ -82,16 +83,52 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             color: AppColors.text,
           ),
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           obscureText: obscure,
           keyboardType: keyboardType,
           validator: validator,
+          style: const TextStyle(
+            color: AppColors.text,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon: Icon(icon),
+            hintStyle: const TextStyle(
+              color: AppColors.secondaryText,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+            ),
+            prefixIcon: Icon(icon, color: AppColors.navy, size: 20),
             suffixIcon: suffixIcon,
+            filled: true,
+            fillColor: AppColors.paleBlue,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 17,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.blue, width: 1.4),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.red),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.red, width: 1.4),
+            ),
           ),
         ),
       ],
@@ -101,6 +138,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Widget _eye(bool hidden, VoidCallback onTap) {
     return IconButton(
       onPressed: onTap,
+      color: AppColors.secondaryText,
       icon: Icon(
         hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
       ),
@@ -111,145 +149,191 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFE5EBF4)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x10173F35),
-                      blurRadius: 20,
-                      offset: Offset(0, 7),
-                    ),
-                  ],
+      body: Stack(
+        children: [
+          Positioned(
+            top: -78,
+            right: -70,
+            child: Container(
+              width: 210,
+              height: 210,
+              decoration: const BoxDecoration(
+                color: AppColors.lightBlue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -92,
+            left: -82,
+            child: Container(
+              width: 230,
+              height: 230,
+              decoration: const BoxDecoration(
+                color: AppColors.lightBlue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 20,
                 ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Center(
-                        child: Text(
-                          'Create account',
-                          style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.navy,
-                          ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 430),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: AppColors.border),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x10173F35),
+                          blurRadius: 24,
+                          offset: Offset(0, 9),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Center(
-                        child: Text(
-                          'Join TCP to share or track live rides.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.secondaryText,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      _field(
-                        label: 'Full name',
-                        hint: 'Enter full name',
-                        icon: Icons.person_outline,
-                        controller: _nameController,
-                        validator: (v) => AppValidators.requiredField(
-                          v,
-                          fieldName: 'Full name',
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      _field(
-                        label: 'Email',
-                        hint: 'Enter email',
-                        icon: Icons.email_outlined,
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: AppValidators.email,
-                      ),
-                      const SizedBox(height: 15),
-                      _field(
-                        label: 'Password',
-                        hint: 'Enter password',
-                        icon: Icons.lock_outline_rounded,
-                        controller: _passwordController,
-                        obscure: _obscurePassword,
-                        validator: AppValidators.password,
-                        suffixIcon: _eye(
-                          _obscurePassword,
-                          () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 15),
-                      _field(
-                        label: 'Confirm password',
-                        hint: 'Enter confirm password',
-                        icon: Icons.lock_outline_rounded,
-                        controller: _confirmController,
-                        obscure: _obscureConfirm,
-                        validator: (v) => AppValidators.confirmPassword(
-                          v,
-                          _passwordController.text,
-                        ),
-                        suffixIcon: _eye(
-                          _obscureConfirm,
-                          () => setState(
-                            () => _obscureConfirm = !_obscureConfirm,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      AppButton(
-                        text: 'Create Account',
-                        isLoading: _isLoading,
-                        onPressed: _signup,
-                      ),
-                      const SizedBox(height: 18),
-                      Center(
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          children: [
-                            const Text(
-                              'Already have an account? ',
-                              style: TextStyle(
-                                color: AppColors.secondaryText,
-                                fontSize: 13,
+                      ],
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 58,
+                              height: 58,
+                              decoration: BoxDecoration(
+                                color: AppColors.lightBlue,
+                                borderRadius: BorderRadius.circular(19),
+                              ),
+                              child: const Icon(
+                                Icons.directions_car_filled_rounded,
+                                color: AppColors.navy,
+                                size: 30,
                               ),
                             ),
-                            GestureDetector(
-                              onTap: () => context.go('/login'),
-                              child: const Text(
-                                'Log in',
+                          ),
+                          const SizedBox(height: 17),
+                          const Text(
+                            'Create Account',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.navy,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          const Text(
+                            'Join TCP to share or track live rides.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                          const SizedBox(height: 25),
+                          _field(
+                            label: 'Full name',
+                            hint: 'Enter your full name',
+                            icon: Icons.person_outline_rounded,
+                            controller: _nameController,
+                            validator: (v) => AppValidators.requiredField(
+                              v,
+                              fieldName: 'Full name',
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _field(
+                            label: 'Email address',
+                            hint: 'Enter your email address',
+                            icon: Icons.mail_outline_rounded,
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            validator: AppValidators.email,
+                          ),
+                          const SizedBox(height: 16),
+                          _field(
+                            label: 'Password',
+                            hint: 'Create a password',
+                            icon: Icons.lock_outline_rounded,
+                            controller: _passwordController,
+                            obscure: _obscurePassword,
+                            validator: AppValidators.password,
+                            suffixIcon: _eye(
+                              _obscurePassword,
+                              () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _field(
+                            label: 'Confirm password',
+                            hint: 'Re-enter your password',
+                            icon: Icons.lock_outline_rounded,
+                            controller: _confirmController,
+                            obscure: _obscureConfirm,
+                            validator: (v) => AppValidators.confirmPassword(
+                              v,
+                              _passwordController.text,
+                            ),
+                            suffixIcon: _eye(
+                              _obscureConfirm,
+                              () => setState(
+                                () => _obscureConfirm = !_obscureConfirm,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 25),
+                          SizedBox(
+                            height: 54,
+                            child: AppButton(
+                              text: 'Create Account',
+                              isLoading: _isLoading,
+                              onPressed: _signup,
+                            ),
+                          ),
+                          const SizedBox(height: 19),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            children: [
+                              const Text(
+                                'Already have an account? ',
                                 style: TextStyle(
-                                  color: AppColors.blue,
-                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.secondaryText,
                                   fontSize: 13,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                              GestureDetector(
+                                onTap: () => context.go('/login'),
+                                child: const Text(
+                                  'Log in',
+                                  style: TextStyle(
+                                    color: AppColors.blue,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

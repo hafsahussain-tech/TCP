@@ -35,8 +35,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> saveRole(String role) => remoteDataSource.saveRole(role);
 
   @override
-  Future<void> sendPasswordReset(String email) => remoteDataSource.sendPasswordReset(email);
-  
+  Future<void> sendPasswordReset(String email) =>
+      remoteDataSource.sendPasswordReset(email);
+
   @override
-  Future<void> updatePassword(String newPassword) => remoteDataSource.updatePassword(newPassword);
+  Future<void> updatePassword(String newPassword) =>
+      remoteDataSource.updatePassword(newPassword);
 }

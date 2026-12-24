@@ -5,5 +5,6 @@ class UpdatePasswordUseCase {
 
   const UpdatePasswordUseCase(this.repository);
 
-  Future<void> call(String newPassword) => repository.updatePassword(newPassword);
+  Future<void> call(String newPassword) =>
+      repository.updatePassword(newPassword);
 }
