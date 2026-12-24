@@ -52,7 +52,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               ),
             ),
           ),
-          
+
           Positioned(
             top: -130,
             right: -100,

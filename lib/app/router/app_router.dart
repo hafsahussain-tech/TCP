@@ -1,23 +1,48 @@
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+
 import '../../features/authentication/presentation/screens/splash_screen.dart';
 import '../../features/authentication/presentation/screens/login_screen.dart';
 import '../../features/authentication/presentation/screens/signup_screen.dart';
 import '../../features/authentication/presentation/screens/forgot_password_screen.dart';
 import '../../features/authentication/presentation/screens/role_selection_screen.dart';
+import '../../features/authentication/presentation/screens/reset_password_screen.dart';
 import '../../features/shared/domain/models/tcp_screen_data.dart';
 import '../../features/shared/presentation/screens/tcp_screens.dart';
-import '../../features/authentication/presentation/screens/reset_password_screen.dart';
 
-const _publicRoutes = ['/', '/login', '/signup', '/forgot-password', '/reset-password',];
+const _publicRoutes = [
+  '/',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+];
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   redirect: (context, state) {
     final loggedIn = Supabase.instance.client.auth.currentSession != null;
-    final isPublic = _publicRoutes.contains(state.matchedLocation);
 
-    if (!loggedIn && !isPublic) return '/login';
+    final location = state.matchedLocation;
+
+    if (!loggedIn) {
+      if (_publicRoutes.contains(location)) {
+        return null;
+      }
+
+      return '/';
+    }
+
+    if (location == '/reset-password') {
+      return null;
+    }
+
+    if (location == '/login' ||
+        location == '/signup' ||
+        location == '/forgot-password') {
+      return '/';
+    }
+
     return null;
   },
   routes: [

@@ -11,64 +11,40 @@ class DriverHomeScreen extends StatelessWidget {
     required this.onNavigate,
   });
 
-  static const Color green = AppColors.navy;
-  static const Color mint = AppColors.lightBlue;
-  static const Color text = AppColors.text;
+  static const Color navy = AppColors.navy;
+  static const Color paleBlue = AppColors.lightBlue;
+  static const Color textColor = AppColors.text;
   static const Color muted = AppColors.secondaryText;
   static const Color border = AppColors.border;
-  static const Color amber = AppColors.amber;
 
-  Widget card(Widget child, {Color color = Colors.white}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 13),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: border),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 15,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget statusPill(String value) {
+  Widget _status(String value) {
     final v = value.toUpperCase();
-    final Color c = v.contains('LIVE')
-        ? green
-        : v.contains('PAUSED')
-        ? amber
-        : muted;
-    final Color fill = v.contains('LIVE')
-        ? mint
-        : v.contains('PAUSED')
-        ? AppColors.warningBackground
-        : AppColors.neutralBackground;
-
+    final Color color = v == 'LIVE'
+        ? navy
+        : (v == 'PAUSED' ? AppColors.amber : muted);
+    final Color background = v == 'LIVE'
+        ? paleBlue
+        : (v == 'PAUSED'
+              ? AppColors.warningBackground
+              : AppColors.neutralBackground);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
-        color: fill,
+        color: background,
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle, size: 7, color: c),
-          const SizedBox(width: 5),
+          Icon(Icons.circle, size: 7, color: color),
+          const SizedBox(width: 6),
           Text(
-            value.toUpperCase(),
+            v,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
-              color: c,
+              color: color,
+              letterSpacing: .5,
             ),
           ),
         ],
@@ -76,24 +52,44 @@ class DriverHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget vehicleCard() {
-    return card(
+  Widget _panel(Widget child, {Color color = Colors.white}) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(17),
+    margin: const EdgeInsets.only(bottom: 14),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: border.withValues(alpha: .75)),
+      boxShadow: const [
+        BoxShadow(
+          color: AppColors.shadow,
+          blurRadius: 18,
+          offset: Offset(0, 6),
+        ),
+      ],
+    ),
+    child: child,
+  );
+
+  Widget _vehicleCard() => GestureDetector(
+    onTap: () => onNavigate('/my-vehicles'),
+    child: _panel(
       Row(
         children: [
           Container(
-            height: 54,
-            width: 54,
+            width: 58,
+            height: 58,
             decoration: BoxDecoration(
-              color: mint,
-              borderRadius: BorderRadius.circular(15),
+              color: paleBlue,
+              borderRadius: BorderRadius.circular(18),
             ),
             child: const Icon(
-              Icons.directions_bus_outlined,
-              color: green,
-              size: 28,
+              Icons.airport_shuttle_rounded,
+              color: navy,
+              size: 30,
             ),
           ),
-          const SizedBox(width: 13),
+          const SizedBox(width: 14),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,233 +99,297 @@ class DriverHomeScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     color: muted,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
                   ),
                 ),
-                SizedBox(height: 4),
+                SizedBox(height: 5),
                 Text(
                   'Toyota Hiace',
                   style: TextStyle(
-                    fontSize: 16,
-                    color: text,
+                    fontSize: 17,
+                    color: textColor,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                SizedBox(height: 3),
                 Text(
-                  'ABC-123 Ãƒâ€šÃ‚Â· White Van',
+                  'ABC-123  ·  White Van',
                   style: TextStyle(fontSize: 12, color: muted),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: muted),
+          const Icon(Icons.chevron_right_rounded, color: muted, size: 24),
         ],
       ),
-    );
-  }
-
-  Widget sectionTitle(String title, {String? action, String? route}) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: text,
-              ),
-            ),
-          ),
-          if (action != null)
-            TextButton(
-              onPressed: () => onNavigate(route ?? ''),
+    ),
+  );
+  Widget _sectionTitle(String title, {String? action, String? route}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 7, 2, 11),
+        child: Row(
+          children: [
+            Expanded(
               child: Text(
-                action,
+                title,
                 style: const TextStyle(
-                  color: green,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: textColor,
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
+            if (action != null)
+              TextButton(
+                onPressed: () => onNavigate(route ?? ''),
+                child: const Text(
+                  'See all',
+                  style: TextStyle(color: navy, fontWeight: FontWeight.w700),
+                ),
+              ),
+          ],
+        ),
+      );
 
-  Widget primaryButton(String label, String route, {Color color = green}) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+  Widget _primaryButton(String label, String route, {bool danger = false}) =>
+      SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: danger ? AppColors.red : navy,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+          onPressed: () => onNavigate(route),
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
           ),
         ),
-        onPressed: () => onNavigate(route),
-        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ),
-    );
-  }
+      );
 
-  Widget serviceCard(
+  Widget _serviceCard(
     String name,
     String code,
     String status,
     String passengers, {
     String? action,
     String? route,
-  }) {
-    return card(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: text,
-                  ),
-                ),
-              ),
-              statusPill(status),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: mint,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'ÃƒÂ¢Ã…â€™Ã‹Å“  $code',
-                  style: const TextStyle(
-                    color: green,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                passengers,
-                style: const TextStyle(fontSize: 11, color: muted),
-              ),
-            ],
-          ),
-          if (action != null) ...[
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => onNavigate(route ?? '/service-details'),
-                child: Text(
-                  action,
-                  style: const TextStyle(
-                    color: green,
-                    fontWeight: FontWeight.bold,
-                  ),
+  }) => _panel(
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: textColor,
                 ),
               ),
             ),
+            _status(status),
           ],
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Good morning',
-          style: TextStyle(color: muted, fontSize: 12),
         ),
-        const Text(
-          'Driver Dashboard',
-          style: TextStyle(
-            color: text,
-            fontSize: 23,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 18),
-        vehicleCard(),
-        card(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        const SizedBox(height: 13),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              decoration: BoxDecoration(
+                color: paleBlue,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Location sharing',
-                      style: TextStyle(
-                        color: green,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  const Icon(
+                    Icons.confirmation_number_outlined,
+                    size: 14,
+                    color: navy,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    code,
+                    style: const TextStyle(
+                      color: navy,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                      letterSpacing: .4,
                     ),
                   ),
-                  statusPill(offline ? 'OFFLINE' : 'LIVE'),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                offline
-                    ? 'Not sharing. Start sharing so passengers can track you.'
-                    : 'Sharing live to 2 services. Passengers can see you now.',
-                style: const TextStyle(fontSize: 12, color: text, height: 1.5),
+            ),
+            const Spacer(),
+            const Icon(Icons.people_outline_rounded, size: 15, color: muted),
+            const SizedBox(width: 5),
+            Text(
+              passengers,
+              style: const TextStyle(
+                fontSize: 11,
+                color: muted,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(height: 14),
-              primaryButton(
-                offline ? 'Start Sharing Location' : 'Stop Sharing',
-                offline ? '/driver-live-tracking' : '/stop-sharing',
-                color: offline ? green : AppColors.red,
+            ),
+          ],
+        ),
+        if (action != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => onNavigate(route ?? '/service-details'),
+              child: Text(
+                action,
+                style: const TextStyle(
+                  color: navy,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ],
+            ),
           ),
-          color: mint,
-        ),
-        sectionTitle(
-          'Active Services',
-          action: 'See all',
-          route: '/my-services',
-        ),
-        serviceCard(
-          'Morning Route',
-          'TCP-7K2M',
-          offline ? 'OFFLINE' : 'LIVE',
-          '12 passengers',
-          action: offline ? null : 'Pause',
-          route: '/pause-service',
-        ),
-        serviceCard(
-          'Evening Route',
-          'TCP-9Q4X',
-          offline ? 'OFFLINE' : 'PAUSED',
-          '8 passengers',
-          action: 'View Details',
-          route: '/service-details',
-        ),
+        ],
       ],
-    );
-  }
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: navy,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 18,
+              offset: Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'GOOD TO SEE YOU',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: .72),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  const Text(
+                    'Driver Dashboard',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Manage your vehicle and services',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: .82),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .13),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: const Icon(
+                Icons.directions_bus_rounded,
+                color: Colors.white,
+                size: 29,
+              ),
+            ),
+          ],
+        ),
+      ),
+      _vehicleCard(),
+      _panel(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Location sharing',
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                _status(offline ? 'OFFLINE' : 'LIVE'),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              offline
+                  ? 'Your location is not being shared. Start sharing so passengers can track your journey.'
+                  : 'Your location is being shared with 2 services. Passengers can see your live location.',
+              style: const TextStyle(fontSize: 12, color: muted, height: 1.55),
+            ),
+            const SizedBox(height: 15),
+            _primaryButton(
+              offline ? 'Start Sharing Location' : 'Stop Sharing',
+              offline ? '/driver-live-tracking' : '/stop-sharing',
+              danger: !offline,
+            ),
+          ],
+        ),
+        color: paleBlue,
+      ),
+      _sectionTitle(
+        'Active Services',
+        action: 'See all',
+        route: '/my-services',
+      ),
+      _serviceCard(
+        'Morning Route',
+        'TCP-7K2M',
+        offline ? 'OFFLINE' : 'LIVE',
+        '12 passengers',
+        action: offline ? null : 'Pause',
+        route: '/pause-service',
+      ),
+      _serviceCard(
+        'Evening Route',
+        'TCP-9Q4X',
+        offline ? 'OFFLINE' : 'PAUSED',
+        '8 passengers',
+        action: 'View Details',
+        route: '/service-details',
+      ),
+    ],
+  );
 }

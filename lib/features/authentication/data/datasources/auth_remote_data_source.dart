@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../../core/errors/app_exception.dart';
 import '../models/user_model.dart';
 
@@ -108,7 +109,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> sendPasswordReset(String email) async {
     try {
-      await client.auth.resetPasswordForEmail(email.trim(),redirectTo: 'tcp://auth/reset-password',);
+      await client.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: 'tcp://auth/reset-password',
+      );
     } on AuthException catch (e) {
       throw AppException(message: _friendlyMessage(e), code: e.code);
     }
@@ -118,8 +122,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> updatePassword(String newPassword) async {
     if (client.auth.currentSession == null) {
       throw const AppException(
-        message:
-            'This reset link is invalid or has expired. Please request a new one.',
+        message: 'This reset link is invalid or has expired. Please request a new one.',
       );
     }
     try {
@@ -138,7 +141,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     return UserModel(
       id: user.id,
-      fullName: row?['full_name']?.toString() ??
+      fullName:
+          row?['full_name']?.toString() ??
           user.userMetadata?['full_name']?.toString() ??
           '',
       email: row?['email']?.toString() ?? user.email ?? '',
