@@ -47,8 +47,8 @@ class TcpScreenData {
       title: 'How will you use TCP?',
       subtitle: 'Each account has one role in this version.',
       cards: [
-        'Driver Ã¢â‚¬â€ Create a vehicle and services, share join codes and control live location.',
-        'Passenger Ã¢â‚¬â€ Join a service with a code, pick your stop and get ETA alerts.',
+        'Driver — Create a vehicle and services, share join codes and control live location.',
+        'Passenger — Join a service with a code, pick your stop and get ETA alerts.',
       ],
       primary: 'Continue as Driver',
       next: '/driver-home',
@@ -61,7 +61,7 @@ class TcpScreenData {
       title: 'Driver Dashboard',
       subtitle: 'Good morning',
       cards: [
-        'MY VEHICLE | Toyota Hiace | ABC-123 Ã‚Â· White Van',
+        'MY VEHICLE | Toyota Hiace | ABC-123 · White Van',
         'LOCATION SHARING | LIVE | Sharing live to 2 services.',
         'Morning Route | LIVE | TCP-7K2M | 12 passengers',
         'Evening Route | PAUSED | TCP-9Q4X | 8 passengers',
@@ -132,7 +132,7 @@ class TcpScreenData {
       title: 'Create Service',
       subtitle: 'A unique, permanent join code is generated when you create this service.',
       fields: ['Service name', 'Description (optional)'],
-      cards: ['Vehicle | Toyota Hiace Ã‚Â· ABC-123'],
+      cards: ['Vehicle | Toyota Hiace · ABC-123'],
       primary: 'Create Service',
       next: '/join-code',
     ),
@@ -169,7 +169,7 @@ class TcpScreenData {
     TcpScreenData(
       path: '/join-code',
       title: 'Join Code',
-      subtitle: 'Permanent Ã‚Â· Unique to this service',
+      subtitle: 'Permanent · Unique to this service',
       cards: [
         'Morning Route',
         'TCP-7K2M',
@@ -186,7 +186,7 @@ class TcpScreenData {
         'Toyota Hiace',
         'Sharing to 2 services',
         'Morning Route | 12 passengers',
-        'Evening Route | 8 passengers Ã‚Â· Paused',
+        'Evening Route | 8 passengers · Paused',
       ],
       primary: 'Stop Sharing',
       next: '/stop-sharing',
@@ -234,7 +234,7 @@ class TcpScreenData {
         'NEXT ARRIVAL | LIVE',
         'Morning Route | ~8 min estimated',
         'Joined Services',
-        'Morning Route | Toyota Hiace Ã‚Â· ETA ~8 min',
+        'Morning Route | Toyota Hiace · ETA ~8 min',
         'Evening Route | PAUSED | Driver paused sharing',
       ],
       primary: 'View Live Location',
@@ -266,7 +266,7 @@ class TcpScreenData {
       path: '/join-success',
       title: 'You joined Morning Route',
       subtitle: 'You will stay a member until your driver removes you.',
-      cards: ['Morning Route', 'Toyota Hiace Ã‚Â· ABC-123'],
+      cards: ['Morning Route', 'Toyota Hiace · ABC-123'],
       primary: 'Set Pickup Point',
       next: '/pickup-point',
       secondary: 'Go to Home',
@@ -276,7 +276,7 @@ class TcpScreenData {
       path: '/joined-services',
       title: 'Joined Services',
       cards: [
-        'Morning Route | LIVE | Toyota Hiace Ã‚Â· ETA ~8 min',
+        'Morning Route | LIVE | Toyota Hiace · ETA ~8 min',
         'Evening Route | PAUSED | Driver paused sharing',
         'Weekend Route | OFFLINE | Driver is offline',
       ],
@@ -305,8 +305,7 @@ class TcpScreenData {
     TcpScreenData(
       path: '/passenger-live-map',
       title: 'Live Map',
-      subtitle:
-          'Arriving in ~8 min Ã‚Â· Estimated arrival Ã‚Â· Updated 5 sec ago',
+      subtitle: 'Arriving in ~8 min · Estimated arrival · Updated 5 sec ago',
       cards: [
         'LIVE',
         'Distance | 2.4 km away',
@@ -333,7 +332,7 @@ class TcpScreenData {
       subtitle: 'Get notified as your ride gets close.',
       cards: [
         'Enable ETA alert',
-        'Alert me when ETA reaches: 5 min Ã‚Â· 10 min Ã‚Â· 15 min Ã‚Â· 20 min',
+        'Alert me when ETA reaches: 5 min · 10 min · 15 min · 20 min',
         'Notification preferences',
         'Push notification',
         'Sound',
@@ -346,7 +345,7 @@ class TcpScreenData {
     TcpScreenData(
       path: '/tracking-status',
       title: 'Tracking Status',
-      subtitle: 'Morning Route Ã‚Â· LIVE',
+      subtitle: 'Morning Route · LIVE',
       cards: [
         'Last location update: 5 seconds ago',
         'ETA ~8 min (estimate)',
@@ -406,7 +405,7 @@ class TcpScreenData {
     TcpScreenData(
       path: '/loading',
       title: 'Joined Services',
-      subtitle: 'Loading your servicesÃ¢â‚¬Â¦',
+      subtitle: 'Loading your services…',
       primary: 'Continue',
       next: '/passenger-home',
     ),

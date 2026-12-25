@@ -349,14 +349,14 @@ class DriverHomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                _status(offline ? 'OFFLINE' : 'LIVE'),
+                _status(offline ? 'OFFLINE' : 'GPS OFFLINE'),
               ],
             ),
             const SizedBox(height: 10),
             Text(
               offline
                   ? 'Your location is not being shared. Start sharing so passengers can track your journey.'
-                  : 'Your location is being shared with 2 services. Passengers can see your live location.',
+                  : 'Live GPS sharing is not connected yet. Connect location services before passengers can track your journey.',
               style: const TextStyle(fontSize: 12, color: muted, height: 1.55),
             ),
             const SizedBox(height: 15),
@@ -377,7 +377,7 @@ class DriverHomeScreen extends StatelessWidget {
       _serviceCard(
         'Morning Route',
         'TCP-7K2M',
-        offline ? 'OFFLINE' : 'LIVE',
+        offline ? 'OFFLINE' : 'GPS OFFLINE',
         '12 passengers',
         action: offline ? null : 'Pause',
         route: '/pause-service',

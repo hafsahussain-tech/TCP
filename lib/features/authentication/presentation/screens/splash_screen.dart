@@ -20,14 +20,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _checkSession() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
+    await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
+
     try {
       final user = await ref.read(getCurrentUserUseCaseProvider).call();
-      if (!mounted || user == null) return;
-      context.go(homeRouteFor(user));
+
+      if (!mounted) return;
+
+      if (user == null) {
+        context.go('/welcome');
+      } else {
+        context.go(homeRouteFor(user));
+      }
     } catch (_) {
-      // Stay on splash. The user can tap "Get Started".
+      if (mounted) {
+        context.go('/welcome');
+      }
     }
   }
 
@@ -167,18 +176,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
                       const SizedBox(height: 42),
 
-                      Icon(
-                        Icons.directions_car_filled_rounded,
-                        size: 100,
-                        color: AppColors.white.withValues(alpha: 0.95),
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black38,
-                            blurRadius: 20,
-                            offset: Offset(0, 8),
-                          ),
-                        ],
-                      ),
+                      const _AnimatedCar(),
 
                       const SizedBox(height: 18),
 
@@ -219,19 +217,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 54,
-                        child: ElevatedButton(
-                          onPressed: () => context.go('/login'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.white,
-                            foregroundColor: AppColors.navy,
-                          ),
-                          child: const Text('Get Started'),
-                        ),
-                      ),
                       const SizedBox(height: 38),
                     ],
                   ),
@@ -240,6 +225,64 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AnimatedCar extends StatefulWidget {
+  const _AnimatedCar();
+
+  @override
+  State<_AnimatedCar> createState() => _AnimatedCarState();
+}
+
+class _AnimatedCarState extends State<_AnimatedCar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _position;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2500),
+    );
+
+    _position = Tween<double>(
+      begin: -0.85,
+      end: 0.85,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 110,
+      child: AnimatedBuilder(
+        animation: _position,
+        builder: (context, child) {
+          return Align(alignment: Alignment(_position.value, 0), child: child);
+        },
+        child: Icon(
+          Icons.directions_car_filled_rounded,
+          size: 100,
+          color: AppColors.white.withValues(alpha: 0.95),
+          shadows: const [
+            Shadow(color: Colors.black38, blurRadius: 20, offset: Offset(0, 8)),
+          ],
+        ),
       ),
     );
   }
