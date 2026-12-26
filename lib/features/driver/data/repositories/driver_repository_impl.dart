@@ -30,6 +30,11 @@ class DriverRepositoryImpl implements DriverRepository {
   }
 
   @override
+  Future<List<Vehicle>> getVehicles(String driverId) {
+    return remoteDataSource.getVehicles(driverId);
+  }
+
+  @override
   Future<TransportService> createService({
     required String vehicleId,
     required String serviceName,
@@ -38,6 +43,11 @@ class DriverRepositoryImpl implements DriverRepository {
       vehicleId: vehicleId,
       serviceName: serviceName,
     );
+  }
+
+  @override
+  Future<List<TransportService>> getServices(String driverId) {
+    return remoteDataSource.getServices(driverId);
   }
 
   @override

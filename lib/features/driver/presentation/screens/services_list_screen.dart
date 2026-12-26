@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tcp/app/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tcp/features/driver/presentation/providers/driver_providers.dart';
 
-class ServicesListScreen extends StatelessWidget {
+class ServicesListScreen extends ConsumerWidget {
   final ValueChanged<String> onNavigate;
 
   const ServicesListScreen({super.key, required this.onNavigate});
@@ -80,10 +82,8 @@ class ServicesListScreen extends StatelessWidget {
     String name,
     String code,
     String status,
-    String passengers, {
-    String? action,
-    String? route,
-  }) {
+    String passengers,
+  ) {
     return _card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,22 +140,6 @@ class ServicesListScreen extends StatelessWidget {
               ),
             ],
           ),
-          if (action != null) ...[
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => onNavigate(route ?? '/service-details'),
-                child: Text(
-                  action,
-                  style: const TextStyle(
-                    color: green,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -233,8 +217,10 @@ class ServicesListScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+    @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final services = ref.watch(myServicesProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -243,28 +229,30 @@ class ServicesListScreen extends StatelessWidget {
           'Manage your routes and passenger services',
           Icons.route_rounded,
         ),
-        _serviceCard(
-          'Morning Route',
-          'TCP-7K2M',
-          'LIVE',
-          '12 passengers',
-          action: 'Pause',
-          route: '/pause-service',
-        ),
-        _serviceCard(
-          'Evening Route',
-          'TCP-9Q4X',
-          'PAUSED',
-          '8 passengers',
-          action: 'Resume',
-          route: '/service-details',
-        ),
-        _serviceCard(
-          'Weekend Route',
-          'TCP-3M8D',
-          'OFFLINE',
-          '5 passengers',
-          route: '/service-details',
+        services.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => Column(
+            children: [
+              Text('Could not load services: $error'),
+              TextButton(
+                onPressed: () => ref.invalidate(myServicesProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+          data: (list) => list.isEmpty
+              ? _card(const Text('No service yet. Create your first one.'))
+              : Column(
+                  children: [
+                    for (final s in list)
+                      _serviceCard(
+                        s.serviceName,
+                        s.joinCode,
+                        s.isActive ? 'ENABLED' : 'PAUSED',
+                        '',
+                      ),
+                  ],
+                ),
         ),
         _primaryButton('Create Service', '/create-service'),
       ],
