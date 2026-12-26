@@ -2,6 +2,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../models/driver_profile_model.dart';
 import '../models/vehicle_model.dart';
 import '../models/transport_service_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException, SupabaseClient;
 
 abstract class DriverRemoteDataSource {
   Future<DriverProfileModel> getDriverProfile(String driverId);
@@ -26,6 +27,9 @@ abstract class DriverRemoteDataSource {
 }
 
 class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
+  final SupabaseClient client;
+  const DriverRemoteDataSourceImpl(this.client);
+
   @override
   Future<DriverProfileModel> getDriverProfile(String driverId) async {
     throw const AppException(message: 'Driver backend is not connected yet.');
@@ -38,7 +42,21 @@ class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
     required String vehicleType,
     required String registrationNumber,
   }) async {
-    throw const AppException(message: 'Vehicle backend is not connected yet.');
+    try {
+      final row = await client
+          .from('vehicles')
+          .insert({
+            'driver_id': driverId,
+            'vehicle_name': vehicleName.trim(),
+            'vehicle_type': vehicleType.trim(),
+            'registration_number': registrationNumber.trim(),
+          })
+          .select()
+          .single();
+      return VehicleModel.fromJson(row);
+    } on PostgrestException catch (e) {
+      throw AppException(message: e.message, code: e.code);
+    }
   }
 
   @override

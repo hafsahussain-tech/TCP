@@ -312,6 +312,7 @@ class VehicleListScreen extends StatelessWidget {
               infoRow('Color', 'White'),
               infoRow('Linked services', '2'),
               secondaryButton('Edit Vehicle', '/edit-vehicle'),
+              secondaryButton('Add Vehicle', '/create-vehicle'),
             ],
           ),
         ),

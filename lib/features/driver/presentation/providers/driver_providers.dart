@@ -9,9 +9,10 @@ import '../../domain/usecases/get_driver_profile_usecase.dart';
 import '../../domain/usecases/pause_sharing_usecase.dart';
 import '../../domain/usecases/start_sharing_usecase.dart';
 import '../../domain/usecases/stop_all_sharing_usecase.dart';
+import '../../../../core/services/supabase_provider.dart';
 
 final driverRemoteDataSourceProvider = Provider<DriverRemoteDataSource>((ref) {
-  return DriverRemoteDataSourceImpl();
+  return DriverRemoteDataSourceImpl(ref.watch(supabaseClientProvider));
 });
 
 final driverRepositoryProvider = Provider<DriverRepository>((ref) {
