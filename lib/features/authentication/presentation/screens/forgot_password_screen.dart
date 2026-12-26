@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_success_dialog.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_validators.dart';
@@ -41,7 +43,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       await ref
           .read(sendPasswordResetUseCaseProvider)
           .call(_emailController.text.trim());
-      _showMessage('Reset link sent. Please check your email.');
+      if (!mounted) return;
+      await AppSuccessDialog.show(
+        context,
+        title: 'Reset Link Sent',
+        message: 'Please check your email for the password reset link.',
+      );
     } on AppException catch (e) {
       _showMessage(e.message);
     } catch (_) {

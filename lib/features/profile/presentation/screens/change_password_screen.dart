@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_success_dialog.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_validators.dart';
@@ -51,7 +53,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (!mounted) return;
       _passwordController.clear();
       _confirmController.clear();
-      _message('Password updated successfully.');
+      await AppSuccessDialog.show(
+        context,
+        title: 'Password Updated',
+        message: 'Your password has been changed successfully.',
+      );
+      if (!mounted) return;
       context.pop();
     } on AppException catch (error) {
       _message(error.message);

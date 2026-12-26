@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_success_dialog.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/services/supabase_provider.dart';
@@ -30,7 +32,8 @@ class _CreateVehicleFormState extends ConsumerState<CreateVehicleForm> {
   }
 
   void _show(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _save() async {
@@ -47,14 +50,21 @@ class _CreateVehicleFormState extends ConsumerState<CreateVehicleForm> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(createVehicleUseCaseProvider).call(
+      await ref
+          .read(createVehicleUseCaseProvider)
+          .call(
             driverId: user.id,
             vehicleName: _name.text,
             vehicleType: _type.text,
             registrationNumber: _number.text,
           );
       if (!mounted) return;
-      _show('Vehicle saved.');
+      await AppSuccessDialog.show(
+        context,
+        title: 'Vehicle Saved',
+        message: 'Your vehicle has been saved successfully.',
+      );
+      if (!mounted) return;
       context.go('/my-vehicles');
     } on AppException catch (e) {
       if (mounted) _show(e.message);

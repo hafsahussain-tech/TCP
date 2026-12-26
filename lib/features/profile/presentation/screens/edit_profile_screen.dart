@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/widgets/app_success_dialog.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -56,7 +59,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       );
 
       if (!mounted) return;
-      _message('Profile details updated successfully.');
+      await AppSuccessDialog.show(
+        context,
+        title: 'Profile Updated',
+        message: 'Your profile details have been saved successfully.',
+      );
+      if (!mounted) return;
       context.pop(true);
     } on AuthException catch (error) {
       _message(error.message);

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/app_success_dialog.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../providers/driver_providers.dart';
@@ -17,12 +19,16 @@ class CreateServiceForm extends ConsumerStatefulWidget {
 
 class _CreateServiceFormState extends ConsumerState<CreateServiceForm> {
   final _name = TextEditingController();
+  final _route = TextEditingController();
+
   String? _vehicleId;
+  String _serviceType = 'Morning';
   bool _saving = false;
 
   @override
   void dispose() {
     _name.dispose();
+    _route.dispose();
     super.dispose();
   }
 
@@ -36,32 +42,54 @@ class _CreateServiceFormState extends ConsumerState<CreateServiceForm> {
       _show('Please enter a service name.');
       return;
     }
+
     setState(() => _saving = true);
+
     try {
-      final service = await ref.read(createServiceUseCaseProvider).call(
-            vehicleId: vehicleId,
-            serviceName: _name.text,
-          );
+      final service = await ref
+          .read(createServiceUseCaseProvider)
+          .call(vehicleId: vehicleId, serviceName: _name.text);
+
       if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Service created'),
-          content: SelectableText('Join code: ${service.joinCode}'),
-          actions: [
-            TextButton(
-              onPressed: () => Clipboard.setData(
-                ClipboardData(text: service.joinCode),
-              ),
-              child: const Text('Copy'),
+
+      await AppSuccessDialog.show(
+        context,
+        title: 'Service Created',
+        message: 'Your service is ready. Share this join code with passengers.',
+        content: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.paleBlue,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.lightBlue),
+          ),
+          child: SelectableText(
+            service.joinCode,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.navy,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
             ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Done'),
-            ),
-          ],
+          ),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: service.joinCode));
+            },
+            icon: const Icon(Icons.copy),
+            label: const Text('Copy Code'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Done'),
+          ),
+        ],
       );
+
       if (mounted) context.go('/my-services');
     } on AppException catch (e) {
       if (mounted) _show(e.message);
@@ -90,7 +118,9 @@ class _CreateServiceFormState extends ConsumerState<CreateServiceForm> {
                 child: const Text('Add a vehicle first'),
               );
             }
+
             final selected = _vehicleId ?? list.first.id;
+
             return Column(
               children: [
                 DropdownButtonFormField<String>(
@@ -112,9 +142,36 @@ class _CreateServiceFormState extends ConsumerState<CreateServiceForm> {
                 TextField(
                   controller: _name,
                   decoration: const InputDecoration(
-                    labelText: 'Service name',
-                    hintText: 'e.g. School Morning',
+                    labelText: 'Service Name',
+                    hintText: 'e.g. Morning Route',
                   ),
+                ),
+                const SizedBox(height: 15),
+                TextField(
+                  controller: _route,
+                  decoration: const InputDecoration(
+                    labelText: 'Route',
+                    hintText: 'e.g. Lyari to University',
+                  ),
+                ),
+                const SizedBox(height: 15),
+                DropdownButtonFormField<String>(
+                  initialValue: _serviceType,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Service Type'),
+                  items: const [
+                    DropdownMenuItem(value: 'Morning', child: Text('Morning')),
+                    DropdownMenuItem(value: 'Evening', child: Text('Evening')),
+                    DropdownMenuItem(
+                      value: 'Full Day',
+                      child: Text('Full Day'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _serviceType = value);
+                    }
+                  },
                 ),
                 const SizedBox(height: 20),
                 SizedBox(

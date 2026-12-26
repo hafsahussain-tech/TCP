@@ -49,3 +49,6 @@ app.*.map.json
 
 // env file
 .env
+# Local environment secrets
+.env
+.env.txt
