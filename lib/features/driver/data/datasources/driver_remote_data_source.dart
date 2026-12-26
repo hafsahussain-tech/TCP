@@ -19,6 +19,8 @@ abstract class DriverRemoteDataSource {
     required String serviceName,
   });
 
+  Future<List<VehicleModel>> getVehicles(String driverId);
+
   Future<void> startSharing(String serviceId);
 
   Future<void> pauseSharing(String serviceId);
@@ -54,6 +56,20 @@ class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
           .select()
           .single();
       return VehicleModel.fromJson(row);
+    } on PostgrestException catch (e) {
+      throw AppException(message: e.message, code: e.code);
+    }
+  }
+
+  @override
+  Future<List<VehicleModel>> getVehicles(String driverId) async {
+    try {
+      final rows = await client
+          .from('vehicles')
+          .select()
+          .eq('driver_id', driverId)
+          .order('created_at', ascending: false);
+      return rows.map(VehicleModel.fromJson).toList();
     } on PostgrestException catch (e) {
       throw AppException(message: e.message, code: e.code);
     }

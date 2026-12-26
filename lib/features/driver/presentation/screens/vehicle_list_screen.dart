@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tcp/app/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tcp/features/driver/domain/entities/vehicle.dart';
+import 'package:tcp/features/driver/presentation/providers/driver_providers.dart';
 
-class VehicleListScreen extends StatelessWidget {
+class VehicleListScreen extends ConsumerWidget {
   final ValueChanged<String> onNavigate;
 
   const VehicleListScreen({super.key, required this.onNavigate});
@@ -64,7 +67,7 @@ class VehicleListScreen extends StatelessWidget {
     );
   }
 
-  Widget vehicleCard() {
+  Widget vehicleCard(Vehicle vehicle) {
     return card(
       Row(
         children: [
@@ -82,35 +85,25 @@ class VehicleListScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 13),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'MY VEHICLE',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: muted,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Toyota Hiace',
-                  style: TextStyle(
+                  vehicle.vehicleName,
+                  style: const TextStyle(
                     fontSize: 16,
                     color: text,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
-                  'ABC-123 · White Van',
-                  style: TextStyle(fontSize: 12, color: muted),
+                  '${vehicle.registrationNumber} · ${vehicle.vehicleType}',
+                  style: const TextStyle(fontSize: 12, color: muted),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: muted),
         ],
       ),
     );
@@ -294,7 +287,9 @@ class VehicleListScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vehicles = ref.watch(myVehiclesProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -303,38 +298,22 @@ class VehicleListScreen extends StatelessWidget {
           'Manage your vehicle and linked services',
           Icons.airport_shuttle_rounded,
         ),
-        card(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        vehicles.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => Column(
             children: [
-              vehicleCard(),
-              infoRow('Type', 'Van'),
-              infoRow('Color', 'White'),
-              infoRow('Linked services', '2'),
-              secondaryButton('Edit Vehicle', '/edit-vehicle'),
-              secondaryButton('Add Vehicle', '/create-vehicle'),
+              Text('Could not load vehicles: $error'),
+              TextButton(
+                onPressed: () => ref.invalidate(myVehiclesProvider),
+                child: const Text('Retry'),
+              ),
             ],
           ),
+          data: (list) => list.isEmpty
+              ? card(const Text('No vehicle yet. Add your first vehicle.'))
+              : Column(children: list.map(vehicleCard).toList()),
         ),
-        card(
-          const Text(
-            'One vehicle per driver account. You can link it to multiple services.',
-            style: TextStyle(color: green, fontSize: 12),
-          ),
-        ),
-        const Padding(
-          padding: EdgeInsets.only(top: 5, bottom: 14),
-          child: Text(
-            'Linked services',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              color: text,
-            ),
-          ),
-        ),
-        serviceCard('Morning Route', 'TCP-7K2M', 'LIVE', 'Code TCP-7K2M'),
-        serviceCard('Evening Route', 'TCP-9Q4X', 'PAUSED', 'Code TCP-9Q4X'),
+        secondaryButton('Add Vehicle', '/create-vehicle'),
       ],
     );
   }
