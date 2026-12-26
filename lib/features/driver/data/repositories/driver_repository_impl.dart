@@ -46,6 +46,11 @@ class DriverRepositoryImpl implements DriverRepository {
   }
 
   @override
+  Future<List<TransportService>> getServices(String driverId) {
+    return remoteDataSource.getServices(driverId);
+  }
+
+  @override
   Future<void> startSharing(String serviceId) {
     return remoteDataSource.startSharing(serviceId);
   }

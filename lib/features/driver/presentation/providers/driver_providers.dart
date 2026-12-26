@@ -12,6 +12,8 @@ import '../../domain/usecases/stop_all_sharing_usecase.dart';
 import '../../../../core/services/supabase_provider.dart';
 import '../../domain/entities/vehicle.dart';
 import '../../domain/usecases/get_vehicles_usecase.dart';
+import '../../domain/entities/transport_service.dart';
+import '../../domain/usecases/get_services_usecase.dart';
 
 final driverRemoteDataSourceProvider = Provider<DriverRemoteDataSource>((ref) {
   return DriverRemoteDataSourceImpl(ref.watch(supabaseClientProvider));
@@ -57,4 +59,15 @@ final myVehiclesProvider = FutureProvider.autoDispose<List<Vehicle>>((ref) async
   final user = ref.watch(supabaseClientProvider).auth.currentUser;
   if (user == null) return [];
   return ref.watch(getVehiclesUseCaseProvider).call(user.id);
+});
+
+final getServicesUseCaseProvider = Provider<GetServicesUseCase>((ref) {
+  return GetServicesUseCase(ref.watch(driverRepositoryProvider));
+});
+
+final myServicesProvider =
+    FutureProvider.autoDispose<List<TransportService>>((ref) async {
+  final user = ref.watch(supabaseClientProvider).auth.currentUser;
+  if (user == null) return [];
+  return ref.watch(getServicesUseCaseProvider).call(user.id);
 });

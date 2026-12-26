@@ -19,6 +19,8 @@ abstract class DriverRepository {
 
   Future<List<Vehicle>> getVehicles(String driverId);
 
+  Future<List<TransportService>> getServices(String driverId);
+
   Future<void> startSharing(String serviceId);
 
   Future<void> pauseSharing(String serviceId);
