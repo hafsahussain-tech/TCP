@@ -13,6 +13,7 @@ import 'package:tcp/features/driver/presentation/screens/services_list_screen.da
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tcp/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:tcp/features/driver/presentation/screens/create_vehicle_form.dart';
+import 'package:tcp/features/driver/presentation/screens/create_service_form.dart';
 
 class _LocalNotification {
   final String title;
@@ -2883,6 +2884,8 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
           header: heading(data.title, subtitle: data.subtitle),);
       case '/edit-vehicle':
       case '/create-service':
+        return CreateServiceForm(
+          header: heading(data.title, subtitle: data.subtitle),);
       case '/edit-profile':
       case '/signup':
       case '/forgot-password':

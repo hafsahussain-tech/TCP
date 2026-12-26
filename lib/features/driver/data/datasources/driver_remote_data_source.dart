@@ -80,7 +80,19 @@ class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
     required String vehicleId,
     required String serviceName,
   }) async {
-    throw const AppException(message: 'Service backend is not connected yet.');
+    try {
+      final row = await client
+          .from('services')
+          .insert({
+            'vehicle_id': vehicleId,
+            'service_name': serviceName.trim(),
+          })
+          .select()
+          .single();
+      return TransportServiceModel.fromJson(row);
+    } on PostgrestException catch (e) {
+      throw AppException(message: e.message, code: e.code);
+    }
   }
 
   @override
