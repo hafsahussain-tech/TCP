@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tcp/app/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tcp/features/driver/domain/entities/vehicle.dart';
+import 'package:tcp/features/driver/presentation/providers/driver_providers.dart';
+import 'package:tcp/features/driver/domain/entities/transport_service.dart';
 
-class DriverHomeScreen extends StatelessWidget {
+class DriverHomeScreen extends ConsumerWidget {
   final bool offline;
   final ValueChanged<String> onNavigate;
 
@@ -71,60 +75,75 @@ class DriverHomeScreen extends StatelessWidget {
     child: child,
   );
 
-  Widget _vehicleCard() => GestureDetector(
-    onTap: () => onNavigate('/my-vehicles'),
-    child: _panel(
-      Row(
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: paleBlue,
-              borderRadius: BorderRadius.circular(18),
+  Widget _vehicleCard(AsyncValue<List<Vehicle>> vehicles) {
+    final (title, subtitle) = vehicles.when(
+      loading: () => ('Loading...', 'Please wait'),
+      error: (error, stack) => ('Could not load', 'Tap to check My Vehicles'),
+      data: (list) {
+        if (list.isEmpty) return ('No vehicle yet', 'Tap to add your vehicle');
+        final v = list.first;
+        final details = [v.registrationNumber, v.vehicleType]
+            .where((s) => s.isNotEmpty)
+            .join('  ·  ');
+        return (v.vehicleName, details);
+      },
+    );
+
+    return GestureDetector(
+      onTap: () => onNavigate('/my-vehicles'),
+      child: _panel(
+        Row(
+          children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                color: paleBlue,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Icon(
+                Icons.airport_shuttle_rounded,
+                color: navy,
+                size: 30,
+              ),
             ),
-            child: const Icon(
-              Icons.airport_shuttle_rounded,
-              color: navy,
-              size: 30,
-            ),
-          ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'MY VEHICLE',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: muted,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'MY VEHICLE',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: muted,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                    ),
                   ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Toyota Hiace',
-                  style: TextStyle(
-                    fontSize: 17,
-                    color: textColor,
-                    fontWeight: FontWeight.w800,
+                  const SizedBox(height: 5),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      color: textColor,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'ABC-123  ·  White Van',
-                  style: TextStyle(fontSize: 12, color: muted),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 12, color: muted),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: muted, size: 24),
-        ],
+            const Icon(Icons.chevron_right_rounded, color: muted, size: 24),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
   Widget _sectionTitle(String title, {String? action, String? route}) =>
       Padding(
         padding: const EdgeInsets.fromLTRB(2, 7, 2, 11),
@@ -149,27 +168,6 @@ class DriverHomeScreen extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      );
-
-  Widget _primaryButton(String label, String route, {bool danger = false}) =>
-      SizedBox(
-        width: double.infinity,
-        height: 50,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: danger ? AppColors.red : navy,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-          ),
-          onPressed: () => onNavigate(route),
-          child: Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-          ),
         ),
       );
 
@@ -262,8 +260,36 @@ class DriverHomeScreen extends StatelessWidget {
     ),
   );
 
+  Widget _servicesSection(AsyncValue<List<TransportService>> services) {
+    return services.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) =>
+          _panel(const Text('Could not load your services.')),
+      data: (list) {
+        if (list.isEmpty) {
+          return _panel(
+            const Text('No service yet. Create your first service.'),
+          );
+        }
+        return Column(
+          children: [
+            for (final s in list.take(3))
+              _serviceCard(
+                s.serviceName,
+                s.joinCode,
+                !s.isActive ? 'PAUSED' : (offline ? 'OFFLINE' : 'GPS OFFLINE'),
+                '${s.passengerCount} ${s.passengerCount == 1 ? 'passenger' : 'passengers'}',
+                action: 'View Details',
+                route: '/service-details',
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Container(
@@ -332,7 +358,7 @@ class DriverHomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      _vehicleCard(),
+      _vehicleCard(ref.watch(myVehiclesProvider)),
       _panel(
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,21 +375,30 @@ class DriverHomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                _status(offline ? 'OFFLINE' : 'GPS OFFLINE'),
+                _status('OFFLINE'),
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              offline
-                  ? 'Your location is not being shared. Start sharing so passengers can track your journey.'
-                  : 'Live GPS sharing is not connected yet. Connect location services before passengers can track your journey.',
-              style: const TextStyle(fontSize: 12, color: muted, height: 1.55),
+            const Text(
+              'Your location is not being shared. Live GPS sharing is coming soon.',
+              style: TextStyle(fontSize: 12, color: muted, height: 1.55),
             ),
             const SizedBox(height: 15),
-            _primaryButton(
-              offline ? 'Start Sharing Location' : 'Stop Sharing',
-              offline ? '/driver-live-tracking' : '/stop-sharing',
-              danger: !offline,
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: navy,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Location sharing is not connected yet.'),
+                  ),
+                ),
+                child: const Text('Start Sharing Location'),
+              ),
             ),
           ],
         ),
@@ -374,22 +409,8 @@ class DriverHomeScreen extends StatelessWidget {
         action: 'See all',
         route: '/my-services',
       ),
-      _serviceCard(
-        'Morning Route',
-        'TCP-7K2M',
-        offline ? 'OFFLINE' : 'GPS OFFLINE',
-        '12 passengers',
-        action: offline ? null : 'Pause',
-        route: '/pause-service',
-      ),
-      _serviceCard(
-        'Evening Route',
-        'TCP-9Q4X',
-        offline ? 'OFFLINE' : 'PAUSED',
-        '8 passengers',
-        action: 'View Details',
-        route: '/service-details',
-      ),
+
+      _servicesSection(ref.watch(myServicesProvider)),
     ],
   );
 }
