@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../../../../core/widgets/app_success_dialog.dart';
-
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tcp/app/theme/app_colors.dart';
@@ -18,6 +16,9 @@ import 'package:tcp/features/authentication/presentation/providers/auth_provider
 import 'package:tcp/features/location/data/services/location_permission_service.dart';
 import 'package:tcp/features/driver/presentation/screens/create_vehicle_form.dart';
 import 'package:tcp/features/driver/presentation/screens/create_service_form.dart';
+import 'package:tcp/features/passenger/presentation/screens/join_service_form.dart';
+import 'package:tcp/features/passenger/presentation/screens/joined_services_screen.dart';
+import 'package:tcp/features/passenger/presentation/providers/passenger_providers.dart';
 
 class _LocalNotification {
   final String title;
@@ -936,13 +937,18 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Morning Route',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
+              Consumer(
+                builder: (context, ref, _) {
+                  final list = ref.watch(myJoinedServicesProvider).value ?? [];
+                  return Text(
+                    list.isEmpty ? 'No service yet' : list.first.serviceName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 2),
               const Text(
@@ -1045,7 +1051,7 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
                     ),
                     SizedBox(height: 5),
                     Text(
-                      'Block 7 Bus Stop',
+                      'Not set yet',
                       style: TextStyle(
                         color: text,
                         fontSize: 14,
@@ -1118,148 +1124,39 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
           route: '/joined-services',
         ),
 
-        // Morning service
-        card(
-          InkWell(
-            onTap: () => go('/passenger-service-details'),
-            borderRadius: BorderRadius.circular(12),
-            child: Row(
-              children: [
-                Container(
-                  width: 43,
-                  height: 43,
-                  decoration: BoxDecoration(
-                    color: mint,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: const Icon(
-                    Icons.directions_bus_outlined,
-                    color: green,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Morning Route',
-                        style: TextStyle(
-                          color: text,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Toyota Hiace - ETA unavailable',
-                        style: TextStyle(color: muted, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                statusPill('GPS OFFLINE'),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right, color: muted, size: 19),
-              ],
-            ),
-          ),
-        ),
-
-        // Evening service
-        card(
-          InkWell(
-            onTap: () => go('/passenger-service-details'),
-            borderRadius: BorderRadius.circular(12),
-            child: Row(
-              children: [
-                Container(
-                  width: 43,
-                  height: 43,
-                  decoration: BoxDecoration(
-                    color: AppColors.warningBackground,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: const Icon(
-                    Icons.directions_bus_outlined,
-                    color: amber,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Evening Route',
-                        style: TextStyle(
-                          color: text,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Toyota Hiace - Driver paused',
-                        style: TextStyle(color: muted, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                statusPill('PAUSED'),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right, color: muted, size: 19),
-              ],
-            ),
-          ),
-        ),
-
-        // Weekend service
-        card(
-          InkWell(
-            onTap: () => go('/tracking-status'),
-            borderRadius: BorderRadius.circular(12),
-            child: Row(
-              children: [
-                Container(
-                  width: 43,
-                  height: 43,
-                  decoration: BoxDecoration(
-                    color: AppColors.neutralBackground,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: const Icon(
-                    Icons.directions_bus_outlined,
-                    color: muted,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Weekend Route',
-                        style: TextStyle(
-                          color: text,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Toyota Hiace - Driver offline',
-                        style: TextStyle(color: muted, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                statusPill('OFFLINE'),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right, color: muted, size: 19),
-              ],
-            ),
-          ),
+        Consumer(
+          builder: (context, ref, _) {
+            final services = ref.watch(myJoinedServicesProvider);
+            return services.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => const Text('Could not load your services.'),
+              data: (list) => list.isEmpty
+                  ? card(const Text('You have not joined any service yet.'))
+                  : Column(
+                      children: [
+                        for (final s in list.take(3))
+                          card(
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(
+                                Icons.directions_bus_outlined,
+                                color: green,
+                              ),
+                              title: Text(s.serviceName),
+                              subtitle: Text(
+                                '${s.vehicleName} - ${s.driverName}',
+                              ),
+                              trailing: statusPill(
+                                s.serviceStatus == 'paused'
+                                    ? 'PAUSED'
+                                    : 'ENABLED',
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+            );
+          },
         ),
       ],
     );
@@ -2956,8 +2853,9 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
       case '/my-vehicles':
         return vehicleList();
       case '/my-services':
-      case '/joined-services':
         return servicesList();
+      case '/joined-services':
+        return JoinedServicesScreen(onNavigate: go);
       case '/create-vehicle':
         return CreateVehicleForm(
           header: heading(data.title, subtitle: data.subtitle),
@@ -2967,10 +2865,13 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
         return CreateServiceForm(
           header: heading(data.title, subtitle: data.subtitle),
         );
+      case '/join-service':
+        return JoinServiceForm(
+          header: heading(data.title, subtitle: data.subtitle),
+        );
       case '/edit-profile':
       case '/signup':
       case '/forgot-password':
-      case '/join-service':
       case '/join-invalid':
         return formScreen();
       case '/service-details':
