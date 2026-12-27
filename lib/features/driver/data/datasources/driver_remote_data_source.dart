@@ -102,8 +102,9 @@ class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
     try {
       final rows = await client
           .from('services')
-          .select('*, vehicles!inner(driver_id)')
+          .select('*, vehicles!inner(driver_id), memberships(count)')
           .eq('vehicles.driver_id', driverId)
+          .eq('memberships.status', 'active')
           .order('created_at', ascending: false);
       return rows.map(TransportServiceModel.fromJson).toList();
     } on PostgrestException catch (e) {

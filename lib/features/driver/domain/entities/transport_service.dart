@@ -4,6 +4,7 @@ class TransportService {
   final String serviceName;
   final String joinCode;
   final bool isActive;
+  final int passengerCount;
 
   const TransportService({
     required this.id,
@@ -11,5 +12,6 @@ class TransportService {
     required this.serviceName,
     required this.joinCode,
     this.isActive = true,
+    this.passengerCount = 0,
   });
 }
