@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tcp/features/driver/domain/entities/vehicle.dart';
 import 'package:tcp/features/driver/presentation/providers/driver_providers.dart';
 import 'package:tcp/features/driver/domain/entities/transport_service.dart';
+import 'package:tcp/features/location/presentation/providers/location_sharing_controller.dart';
 
 class DriverHomeScreen extends ConsumerWidget {
   final bool offline;
@@ -260,7 +261,7 @@ class DriverHomeScreen extends ConsumerWidget {
     ),
   );
 
-  Widget _servicesSection(AsyncValue<List<TransportService>> services) {
+  Widget _servicesSection(AsyncValue<List<TransportService>> services, String? sharingVehicleId,) {
     return services.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) =>
@@ -277,7 +278,7 @@ class DriverHomeScreen extends ConsumerWidget {
               _serviceCard(
                 s.serviceName,
                 s.joinCode,
-                !s.isActive ? 'PAUSED' : (offline ? 'OFFLINE' : 'GPS OFFLINE'),
+                !s.isActive ? 'PAUSED' : (s.vehicleId == sharingVehicleId ? 'LIVE' : 'OFFLINE'),
                 '${s.passengerCount} ${s.passengerCount == 1 ? 'passenger' : 'passengers'}',
                 action: 'View Details',
                 route: '/service-details',
@@ -285,6 +286,76 @@ class DriverHomeScreen extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _sharingPanel(WidgetRef ref) {
+    final sharing = ref.watch(locationSharingProvider);
+    final controller = ref.read(locationSharingProvider.notifier);
+    final list = ref.watch(myVehiclesProvider).value ?? const <Vehicle>[];
+    final vehicleId = list.isEmpty ? null : list.first.id;
+
+    return _panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Location sharing',
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              _status(sharing.isSharing ? 'LIVE' : 'OFFLINE'),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            sharing.isSharing
+                ? 'Your location is being shared. Keep the app open.'
+                : 'Your location is not being shared.',
+            style: const TextStyle(fontSize: 12, color: muted, height: 1.55),
+          ),
+          if (sharing.error != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              sharing.error!,
+              style: const TextStyle(fontSize: 12, color: AppColors.red),
+            ),
+          ],
+          const SizedBox(height: 15),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: sharing.isSharing ? AppColors.red : navy,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: sharing.isBusy
+                  ? null
+                  : sharing.isSharing
+                  ? controller.stop
+                  : vehicleId == null
+                  ? null
+                  : () => controller.start(vehicleId),
+              child: Text(
+                sharing.isBusy
+                    ? 'Please wait...'
+                    : sharing.isSharing
+                    ? 'Stop Sharing'
+                    : 'Start Sharing Location',
+              ),
+            ),
+          ),
+        ],
+      ),
+      color: paleBlue,
     );
   }
 
@@ -359,58 +430,17 @@ class DriverHomeScreen extends ConsumerWidget {
         ),
       ),
       _vehicleCard(ref.watch(myVehiclesProvider)),
-      _panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Location sharing',
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                _status('OFFLINE'),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Your location is not being shared. Live GPS sharing is coming soon.',
-              style: TextStyle(fontSize: 12, color: muted, height: 1.55),
-            ),
-            const SizedBox(height: 15),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: navy,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Location sharing is not connected yet.'),
-                  ),
-                ),
-                child: const Text('Start Sharing Location'),
-              ),
-            ),
-          ],
-        ),
-        color: paleBlue,
-      ),
+      _sharingPanel(ref),
       _sectionTitle(
         'Active Services',
         action: 'See all',
         route: '/my-services',
       ),
 
-      _servicesSection(ref.watch(myServicesProvider)),
+      _servicesSection(
+        ref.watch(myServicesProvider),
+        ref.watch(locationSharingProvider).vehicleId,
+      ),
     ],
   );
 }

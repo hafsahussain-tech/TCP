@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/supabase_provider.dart';
 
 import '../../data/datasources/location_remote_data_source.dart';
 import '../../data/repositories/location_repository_impl.dart';
@@ -14,7 +15,7 @@ import '../../domain/usecases/watch_location_usecase.dart';
 final locationRemoteDataSourceProvider = Provider<LocationRemoteDataSource>((
   ref,
 ) {
-  return LocationRemoteDataSourceImpl();
+  return LocationRemoteDataSourceImpl(ref.watch(supabaseClientProvider));
 });
 
 final locationPermissionServiceProvider = Provider<LocationPermissionService>((

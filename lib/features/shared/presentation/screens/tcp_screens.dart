@@ -19,6 +19,7 @@ import 'package:tcp/features/driver/presentation/screens/create_service_form.dar
 import 'package:tcp/features/passenger/presentation/screens/join_service_form.dart';
 import 'package:tcp/features/passenger/presentation/screens/joined_services_screen.dart';
 import 'package:tcp/features/passenger/presentation/providers/passenger_providers.dart';
+import 'package:tcp/features/location/presentation/providers/location_sharing_controller.dart';
 
 class _LocalNotification {
   final String title;
@@ -136,12 +137,12 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
     if (shouldLogout != true || !mounted) return;
 
     try {
-      await ProviderScope.containerOf(context)
-          .read(logoutUseCaseProvider)
-          .call();
-
-      if (!mounted) return;
-      context.go('/login');
+      final container = ProviderScope.containerOf(context);
+      await container.read(locationSharingProvider.notifier).stop();
+      if (container.read(locationSharingProvider).isSharing) {
+        throw Exception('Could not stop sharing');
+      }
+      await container.read(logoutUseCaseProvider).call();
     } catch (_) {
       if (!mounted) return;
 
