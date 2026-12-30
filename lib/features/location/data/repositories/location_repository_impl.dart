@@ -40,7 +40,7 @@ class LocationRepositoryImpl implements LocationRepository {
   }
 
   @override
-  Stream<LocationPoint> watchLocation(String serviceId) {
+  Stream<LocationPoint?> watchLocation(String serviceId) {
     return remoteDataSource.watchLocation(serviceId);
   }
 

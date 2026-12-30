@@ -19,6 +19,8 @@ import 'package:tcp/features/driver/presentation/screens/create_service_form.dar
 import 'package:tcp/features/passenger/presentation/screens/join_service_form.dart';
 import 'package:tcp/features/passenger/presentation/screens/joined_services_screen.dart';
 import 'package:tcp/features/passenger/presentation/providers/passenger_providers.dart';
+import 'package:tcp/features/location/presentation/providers/location_sharing_controller.dart';
+import 'package:tcp/features/passenger/presentation/screens/passenger_map_tab.dart';
 
 class _LocalNotification {
   final String title;
@@ -136,12 +138,14 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
     if (shouldLogout != true || !mounted) return;
 
     try {
-      await ProviderScope.containerOf(context)
-          .read(logoutUseCaseProvider)
-          .call();
-
+      final container = ProviderScope.containerOf(context);
+      await container.read(locationSharingProvider.notifier).stop();
+      if (container.read(locationSharingProvider).isSharing) {
+        throw Exception('Could not stop sharing');
+      }
+      await container.read(logoutUseCaseProvider).call();
       if (!mounted) return;
-      context.go('/login');
+      context.go('login');
     } catch (_) {
       if (!mounted) return;
 
@@ -668,12 +672,13 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
     );
   }
 
-  Widget bottomNav() {
-    final passenger =
-        path.startsWith('/passenger') ||
-        path == '/joined-services' ||
-        path == '/access-denied';
+  static bool _lastWasPassenger = false;
 
+  Widget bottomNav() {
+    if (path != '/profile-settings' && path != '/notifications') {
+      _lastWasPassenger = path.startsWith('/passenger') || path == '/joined-services' || path == '/access-denied';
+    }
+    final passenger = _lastWasPassenger;
     final items = passenger
         ? [
             ('Home', Icons.home_outlined, '/passenger-home'),
@@ -3059,10 +3064,12 @@ class _TcpFeatureScreenState extends State<TcpFeatureScreen> {
             child: Column(
               children: [
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                    children: [content()],
-                  ),
+                  child: path == '/passenger-live-map'
+                      ? const PassengerMapTab()
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                          children: [content()],
+                        ),
                 ),
                 if (showNav) bottomNav(),
               ],

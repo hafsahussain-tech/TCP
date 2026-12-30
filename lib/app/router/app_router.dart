@@ -52,6 +52,15 @@ const _passengerRoutes = {
   '/access-denied',
 };
 
+const _replacedRoutes = {
+  '/tracking-status': '/joined-services',
+  '/driver-live-tracking': '/driver-home',
+  '/driver-home-offline': '/driver-home',
+  '/stop-sharing': '/driver-home',
+  '/driver-location-unavailable': '/driver-home',
+  '/pause-service': '/my-services',
+};
+
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   redirect: (context, state) async {
@@ -65,6 +74,9 @@ final GoRouter appRouter = GoRouter(
       }
       return '/';
     }
+
+    final replacement = _replacedRoutes[location];
+    if (replacement != null) return replacement;
 
     if (location == '/reset-password') {
       return null;

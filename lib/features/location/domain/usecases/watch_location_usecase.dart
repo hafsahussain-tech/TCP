@@ -6,7 +6,7 @@ class WatchLocationUseCase {
 
   const WatchLocationUseCase(this.repository);
 
-  Stream<LocationPoint> call(String serviceId) {
+  Stream<LocationPoint?> call(String serviceId) {
     return repository.watchLocation(serviceId);
   }
 }

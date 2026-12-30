@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/entities/joined_transport_service.dart';
 import '../providers/passenger_providers.dart';
+import 'live_map_screen.dart';
 
 class JoinedServicesScreen extends ConsumerWidget {
   final ValueChanged<String> onNavigate;
@@ -33,7 +34,20 @@ class JoinedServicesScreen extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Text('You have not joined any service yet.'),
                 )
-              : Column(children: [for (final s in list) _serviceCard(s)]),
+              : Column(
+                  children: [
+                    for (final s in list)
+                      GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => LiveMapScreen(service: s),
+                          ),
+                        ),
+                        child: _serviceCard(s),
+                      ),
+                  ],
+                ),
         ),
         const SizedBox(height: 8),
         SizedBox(

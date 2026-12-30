@@ -83,6 +83,7 @@ class ServicesListScreen extends ConsumerWidget {
     String code,
     String status,
     String passengers,
+    Widget footer,
   ) {
     return _card(
       Column(
@@ -140,6 +141,7 @@ class ServicesListScreen extends ConsumerWidget {
               ),
             ],
           ),
+          footer,
         ],
       ),
     );
@@ -250,6 +252,28 @@ class ServicesListScreen extends ConsumerWidget {
                         s.joinCode,
                         s.isActive ? 'ENABLED' : 'PAUSED',
                         '',
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Share with this service'),
+                          value: s.isActive,
+                          onChanged: (on) async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await ref
+                                  .read(pauseSharingUseCaseProvider)
+                                  .call(s.id, paused: !on);
+                              if (context.mounted) {
+                                ref.invalidate(myServicesProvider);
+                              }
+                            } catch (_) {
+                              messenger.showSnackBar(
+                                const SnackBar(
+                                  content: Text('Could not update service.'),
+                                ),
+                              );
+                            }
+                          },
+                        ),
                       ),
                   ],
                 ),

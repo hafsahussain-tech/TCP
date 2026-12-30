@@ -4,6 +4,7 @@ class JoinedTransportServiceModel extends JoinedTransportService {
   const JoinedTransportServiceModel({
     required super.id,
     required super.serviceId,
+    required super.vehicleId,
     required super.serviceName,
     required super.joinCode,
     required super.vehicleName,
@@ -16,6 +17,7 @@ class JoinedTransportServiceModel extends JoinedTransportService {
     return JoinedTransportServiceModel(
       id: json['id'] as String,
       serviceId: json['service_id'] as String,
+      vehicleId: json['vehicle_id'] as String,
       serviceName: json['service_name'] as String,
       joinCode: json['join_code'] as String,
       vehicleName: json['vehicle_name'] as String,
@@ -29,6 +31,7 @@ class JoinedTransportServiceModel extends JoinedTransportService {
     return {
       'id': id,
       'service_id': serviceId,
+      'vehicle_id': vehicleId,
       'service_name': serviceName,
       'join_code': joinCode,
       'vehicle_name': vehicleName,
