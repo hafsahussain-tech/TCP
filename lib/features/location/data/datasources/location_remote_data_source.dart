@@ -15,7 +15,7 @@ abstract class LocationRemoteDataSource {
 
   Future<LocationPointModel?> getLatestLocation(String vehicleId);
 
-  Stream<LocationPointModel> watchLocation(String vehicleId);
+  Stream<LocationPointModel?> watchLocation(String vehicleId);
 
   Future<RouteEstimateModel> estimateRoute(
     LocationPointModel origin,
@@ -87,25 +87,30 @@ class LocationRemoteDataSourceImpl implements LocationRemoteDataSource {
           .eq('vehicle_id', vehicleId)
           .maybeSingle();
 
-      if (row == null || row['is_sharing'] != true || row['lat'] == null) {
-        return null;
-      }
-
-      return LocationPointModel(
-        latitude: (row['lat'] as num).toDouble(),
-        longitude: (row['lng'] as num).toDouble(),
-        accuracy: (row['accuracy_m'] as num?)?.toDouble() ?? 0,
-        heading: (row['heading'] as num?)?.toDouble() ?? 0,
-        speed: (row['speed'] as num?)?.toDouble() ?? 0,
-        recordedAt: DateTime.parse(row['recorded_at'] as String),
-      );
+      return row == null ? null : _toPoint(row);
     });
   }
 
   @override
-  Stream<LocationPointModel> watchLocation(String vehicleId) {
-    throw const AppException(
-      message: 'Live location stream is not connected yet.',
+  Stream<LocationPointModel?> watchLocation(String vehicleId) {
+    return client
+        .from(_table)
+        .stream(primaryKey: ['vehicle_id'])
+        .eq('vehicle_id', vehicleId)
+        .map((rows) => rows.isEmpty ? null : _toPoint(rows.first));
+  }
+
+  LocationPointModel? _toPoint(Map<String, dynamic> row) {
+    if (row['is_sharing'] != true || row['lat'] == null) return null;
+
+    return LocationPointModel(
+      latitude: (row['lat'] as num).toDouble(),
+      longitude: (row['lng'] as num).toDouble(),
+      accuracy: (row['accuracy_m'] as num?)?.toDouble() ?? 0,
+      heading: (row['heading'] as num?)?.toDouble() ?? 0,
+      speed: (row['speed'] as num?)?.toDouble() ?? 0,
+      // Server ka time: isi se pata chalega location purani to nahi
+      recordedAt: DateTime.parse(row['updated_at'] as String),
     );
   }
 

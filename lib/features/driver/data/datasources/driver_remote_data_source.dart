@@ -24,8 +24,8 @@ abstract class DriverRemoteDataSource {
   Future<List<TransportServiceModel>> getServices(String driverId);
 
   Future<void> startSharing(String serviceId);
-
-  Future<void> pauseSharing(String serviceId);
+  
+  Future<void> pauseSharing(String serviceId, {required bool paused});
 
   Future<void> stopAllSharing(String driverId);
 }
@@ -120,10 +120,17 @@ class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
   }
 
   @override
-  Future<void> pauseSharing(String serviceId) async {
-    throw const AppException(
-      message: 'Location sharing backend is not connected yet.',
-    );
+  Future<void> pauseSharing(String serviceId, {required bool paused}) async {
+    try {
+      await client
+          .from('services')
+          .update({'is_active': !paused})
+          .eq('id', serviceId)
+          .select()
+          .single();
+    } on PostgrestException catch (e) {
+      throw AppException(message: e.message, code: e.code);
+    }
   }
 
   @override

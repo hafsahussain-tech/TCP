@@ -11,6 +11,7 @@ import '../../domain/usecases/publish_location_usecase.dart';
 import '../../domain/usecases/start_location_sharing_usecase.dart';
 import '../../domain/usecases/stop_location_sharing_usecase.dart';
 import '../../domain/usecases/watch_location_usecase.dart';
+import '../../domain/entities/location_point.dart';
 
 final locationRemoteDataSourceProvider = Provider<LocationRemoteDataSource>((
   ref,
@@ -58,3 +59,8 @@ final watchLocationUseCaseProvider = Provider<WatchLocationUseCase>((ref) {
 final estimateRouteUseCaseProvider = Provider<EstimateRouteUseCase>((ref) {
   return EstimateRouteUseCase(ref.watch(locationRepositoryProvider));
 });
+
+final liveLocationProvider = StreamProvider.autoDispose
+    .family<LocationPoint?, String>((ref, vehicleId) {
+      return ref.watch(watchLocationUseCaseProvider).call(vehicleId);
+    });

@@ -5,7 +5,7 @@ class PauseSharingUseCase {
 
   const PauseSharingUseCase(this.repository);
 
-  Future<void> call(String serviceId) {
-    return repository.pauseSharing(serviceId);
+  Future<void> call(String serviceId, {required bool paused}) {
+    return repository.pauseSharing(serviceId, paused: paused);
   }
 }

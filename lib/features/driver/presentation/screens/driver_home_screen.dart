@@ -293,7 +293,8 @@ class DriverHomeScreen extends ConsumerWidget {
     final sharing = ref.watch(locationSharingProvider);
     final controller = ref.read(locationSharingProvider.notifier);
     final list = ref.watch(myVehiclesProvider).value ?? const <Vehicle>[];
-    final vehicleId = list.isEmpty ? null : list.first.id;
+    final selected = ref.watch(selectedVehicleProvider);
+    final vehicleId = sharing.vehicleId ?? (list.any((v) => v.id == selected) ? selected : (list.isEmpty ? null : list.first.id));
 
     return _panel(
       Column(
@@ -317,7 +318,7 @@ class DriverHomeScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           Text(
             sharing.isSharing
-                ? 'Your location is being shared. Keep the app open.'
+                ? 'Your location is being shared.'
                 : 'Your location is not being shared.',
             style: const TextStyle(fontSize: 12, color: muted, height: 1.55),
           ),
@@ -328,6 +329,19 @@ class DriverHomeScreen extends ConsumerWidget {
               style: const TextStyle(fontSize: 12, color: AppColors.red),
             ),
           ],
+          if (list.isNotEmpty)
+            DropdownButton<String>(
+              isExpanded: true,
+              value: vehicleId,
+              items: [
+                for (final v in list)
+                  DropdownMenuItem(value: v.id, child: Text(v.vehicleName)),
+              ],
+              onChanged: sharing.isSharing || sharing.isBusy
+                  ? null
+                  : (id) =>
+                        ref.read(selectedVehicleProvider.notifier).select(id),
+            ),
           const SizedBox(height: 15),
           SizedBox(
             width: double.infinity,

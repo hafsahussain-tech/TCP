@@ -23,7 +23,7 @@ abstract class DriverRepository {
 
   Future<void> startSharing(String serviceId);
 
-  Future<void> pauseSharing(String serviceId);
+  Future<void> pauseSharing(String serviceId, {required bool paused});
 
   Future<void> stopAllSharing(String driverId);
 }

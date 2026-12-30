@@ -56,8 +56,8 @@ class DriverRepositoryImpl implements DriverRepository {
   }
 
   @override
-  Future<void> pauseSharing(String serviceId) {
-    return remoteDataSource.pauseSharing(serviceId);
+  Future<void> pauseSharing(String serviceId, {required bool paused}) {
+    return remoteDataSource.pauseSharing(serviceId, paused: paused);
   }
 
   @override

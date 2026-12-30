@@ -11,7 +11,7 @@ abstract class LocationRepository {
 
   Future<LocationPoint?> getLatestLocation(String serviceId);
 
-  Stream<LocationPoint> watchLocation(String serviceId);
+  Stream<LocationPoint?> watchLocation(String serviceId);
 
   Future<RouteEstimate> estimateRoute(
     LocationPoint origin,

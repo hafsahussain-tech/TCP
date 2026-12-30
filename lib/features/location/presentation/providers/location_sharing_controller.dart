@@ -57,6 +57,12 @@ class LocationSharingController extends Notifier<LocationSharingState> {
         locationSettings: AndroidSettings(
           accuracy: LocationAccuracy.high,
           intervalDuration: const Duration(seconds: 5),
+          foregroundNotificationConfig: const ForegroundNotificationConfig(
+            notificationTitle: 'TCP is sharing your location',
+            notificationText: 'Open the app to stop sharing.',
+            enableWakeLock: true,
+            setOngoing: true,
+          ),
         ),
       ).listen(
         (position) => _publish(vehicleId, position),
@@ -132,3 +138,14 @@ final locationSharingProvider =
     NotifierProvider<LocationSharingController, LocationSharingState>(
       LocationSharingController.new,
     );
+
+class SelectedVehicle extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? id) => state = id;
+}
+
+final selectedVehicleProvider = NotifierProvider<SelectedVehicle, String?>(
+  SelectedVehicle.new,
+);

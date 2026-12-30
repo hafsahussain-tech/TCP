@@ -1,6 +1,7 @@
 class JoinedTransportService {
   final String id;
   final String serviceId;
+  final String vehicleId;
   final String serviceName;
   final String joinCode;
   final String vehicleName;
@@ -11,6 +12,7 @@ class JoinedTransportService {
   const JoinedTransportService({
     required this.id,
     required this.serviceId,
+    required this.vehicleId,
     required this.serviceName,
     required this.joinCode,
     required this.vehicleName,
