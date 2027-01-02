@@ -30,19 +30,19 @@ class PassengerRepositoryImpl implements PassengerRepository {
   @override
   Future<void> updatePickupPreference(PickupPreference preference) {
     final model = PickupPreferenceModel(
-      passengerId: preference.passengerId,
-      serviceId: preference.serviceId,
+      membershipId: preference.membershipId,
       pickupAddress: preference.pickupAddress,
       latitude: preference.latitude,
       longitude: preference.longitude,
       etaAlertMinutes: preference.etaAlertMinutes,
+      alertEnabled: preference.alertEnabled,
     );
 
     return remoteDataSource.updatePickupPreference(model);
   }
 
   @override
-  Future<PickupPreference?> getPickupPreference(String serviceId) {
-    return remoteDataSource.getPickupPreference(serviceId);
+  Future<PickupPreference?> getPickupPreference(String membershipId) {
+    return remoteDataSource.getPickupPreference(membershipId);
   }
 }

@@ -19,7 +19,7 @@ abstract class PassengerRemoteDataSource {
 
   Future<void> updatePickupPreference(PickupPreferenceModel preference);
 
-  Future<PickupPreferenceModel?> getPickupPreference(String serviceId);
+  Future<PickupPreferenceModel?> getPickupPreference(String membershipId);
 }
 
 class PassengerRemoteDataSourceImpl implements PassengerRemoteDataSource {
@@ -73,12 +73,28 @@ class PassengerRemoteDataSourceImpl implements PassengerRemoteDataSource {
   }
 
   @override
-  Future<void> updatePickupPreference(PickupPreferenceModel preference) {
-    throw const AppException(message: 'Pickup point is not connected yet.');
+  Future<void> updatePickupPreference(PickupPreferenceModel preference) async {
+    try {
+      await client.from('pickup_preferences').upsert(preference.toJson());
+    } on PostgrestException catch (e) {
+      throw AppException(message: e.message, code: e.code);
+    }
   }
 
   @override
-  Future<PickupPreferenceModel?> getPickupPreference(String serviceId) {
-    throw const AppException(message: 'Pickup point is not connected yet.');
+  Future<PickupPreferenceModel?> getPickupPreference(
+    String membershipId,
+  ) async {
+    try {
+      final row = await client
+          .from('pickup_preferences')
+          .select()
+          .eq('membership_id', membershipId)
+          .maybeSingle();
+
+      return row == null ? null : PickupPreferenceModel.fromJson(row);
+    } on PostgrestException catch (e) {
+      throw AppException(message: e.message, code: e.code);
+    }
   }
 }

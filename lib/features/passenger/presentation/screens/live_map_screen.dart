@@ -9,6 +9,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../location/presentation/providers/location_providers.dart';
 import '../../domain/entities/joined_transport_service.dart';
 import '../providers/passenger_providers.dart';
+import 'pickup_point_screen.dart';
 
 class LiveMapScreen extends ConsumerStatefulWidget {
   final JoinedTransportService service;
@@ -44,7 +45,20 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.service.serviceName)),
+      appBar: AppBar(
+        title: Text(widget.service.serviceName),
+        actions: [
+          IconButton(
+            tooltip: 'Pickup point',
+            icon: const Icon(Icons.add_location_alt_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PickupPointScreen(service: widget.service),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: _body(),
     );
   }

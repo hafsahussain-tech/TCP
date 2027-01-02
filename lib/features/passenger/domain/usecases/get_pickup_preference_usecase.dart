@@ -6,7 +6,7 @@ class GetPickupPreferenceUseCase {
 
   const GetPickupPreferenceUseCase(this.repository);
 
-  Future<PickupPreference?> call(String serviceId) {
-    return repository.getPickupPreference(serviceId);
+  Future<PickupPreference?> call(String membershipId) {
+    return repository.getPickupPreference(membershipId);
   }
 }

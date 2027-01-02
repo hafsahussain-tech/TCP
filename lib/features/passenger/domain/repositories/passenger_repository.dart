@@ -13,5 +13,5 @@ abstract class PassengerRepository {
 
   Future<void> updatePickupPreference(PickupPreference preference);
 
-  Future<PickupPreference?> getPickupPreference(String serviceId);
+  Future<PickupPreference?> getPickupPreference(String membershipId); 
 }

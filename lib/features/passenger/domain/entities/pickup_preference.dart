@@ -1,17 +1,17 @@
 class PickupPreference {
-  final String passengerId;
-  final String serviceId;
+  final String membershipId;
   final String pickupAddress;
   final double latitude;
   final double longitude;
   final int etaAlertMinutes;
+  final bool alertEnabled;
 
   const PickupPreference({
-    required this.passengerId,
-    required this.serviceId,
+    required this.membershipId,
     required this.pickupAddress,
     required this.latitude,
     required this.longitude,
-    required this.etaAlertMinutes,
+    this.etaAlertMinutes = 10,
+    this.alertEnabled = true,
   });
 }

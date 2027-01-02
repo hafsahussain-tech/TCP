@@ -2,33 +2,33 @@ import '../../domain/entities/pickup_preference.dart';
 
 class PickupPreferenceModel extends PickupPreference {
   const PickupPreferenceModel({
-    required super.passengerId,
-    required super.serviceId,
+    required super.membershipId,
     required super.pickupAddress,
     required super.latitude,
     required super.longitude,
-    required super.etaAlertMinutes,
+    super.etaAlertMinutes,
+    super.alertEnabled,
   });
 
   factory PickupPreferenceModel.fromJson(Map<String, dynamic> json) {
     return PickupPreferenceModel(
-      passengerId: json['passenger_id'] as String,
-      serviceId: json['service_id'] as String,
+      membershipId: json['membership_id'] as String,
       pickupAddress: json['pickup_address'] as String,
-      latitude: (json['latitude'] as num).toDouble(),
-      longitude: (json['longitude'] as num).toDouble(),
-      etaAlertMinutes: json['eta_alert_minutes'] as int,
+      latitude: (json['lat'] as num).toDouble(),
+      longitude: (json['lng'] as num).toDouble(),
+      etaAlertMinutes: json['alert_minutes'] as int,
+      alertEnabled: json['alert_enabled'] as bool,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'passenger_id': passengerId,
-      'service_id': serviceId,
+      'membership_id': membershipId,
       'pickup_address': pickupAddress,
-      'latitude': latitude,
-      'longitude': longitude,
-      'eta_alert_minutes': etaAlertMinutes,
+      'lat': latitude,
+      'lng': longitude,
+      'alert_minutes': etaAlertMinutes,
+      'alert_enabled': alertEnabled,
     };
   }
 }
