@@ -20,7 +20,8 @@ class PickupPointScreen extends ConsumerStatefulWidget {
 
 class _PickupPointScreenState extends ConsumerState<PickupPointScreen> {
   final _label = TextEditingController();
-  PickupPreference? _saved;
+  int _minutes = 10;
+  bool _alertOn = true;
   LatLng? _point;
   bool _loading = true;
   bool _saving = false;
@@ -46,10 +47,11 @@ class _PickupPointScreenState extends ConsumerState<PickupPointScreen> {
           .call(widget.service.id);
       if (!mounted) return;
       setState(() {
-        _saved = saved;
         if (saved != null) {
           _point = LatLng(saved.latitude, saved.longitude);
           _label.text = saved.pickupAddress;
+          _minutes = saved.etaAlertMinutes;
+          _alertOn = saved.alertEnabled;
         }
         _loading = false;
       });
@@ -75,8 +77,8 @@ class _PickupPointScreenState extends ConsumerState<PickupPointScreen> {
               pickupAddress: _label.text.trim(),
               latitude: point.latitude,
               longitude: point.longitude,
-              etaAlertMinutes: _saved?.etaAlertMinutes ?? 10,
-              alertEnabled: _saved?.alertEnabled ?? true,
+              etaAlertMinutes: _minutes,
+              alertEnabled: _alertOn,
             ),
           );
       messenger.showSnackBar(
@@ -161,6 +163,24 @@ class _PickupPointScreenState extends ConsumerState<PickupPointScreen> {
                     labelText: 'Stop name (e.g. Home, School gate)',
                   ),
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Arrival alert'),
+                  value: _alertOn,
+                  onChanged: (value) => setState(() => _alertOn = value),
+                ),
+                if (_alertOn)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final m in const [5, 10, 15])
+                        ChoiceChip(
+                          label: Text('$m min'),
+                          selected: _minutes == m,
+                          onSelected: (_) => setState(() => _minutes = m),
+                        ),
+                    ],
+                  ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
