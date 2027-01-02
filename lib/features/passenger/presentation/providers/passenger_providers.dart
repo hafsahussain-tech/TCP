@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/services/supabase_provider.dart';
 import '../../domain/entities/joined_transport_service.dart';
 
@@ -52,7 +53,17 @@ final getPickupPreferenceUseCaseProvider = Provider<GetPickupPreferenceUseCase>(
 
 final myJoinedServicesProvider =
     FutureProvider.autoDispose<List<JoinedTransportService>>((ref) async {
-  final user = ref.watch(supabaseClientProvider).auth.currentUser;
-  if (user == null) return [];
-  return ref.watch(getJoinedServicesUseCaseProvider).call(user.id);
-});
+      final user = ref.watch(supabaseClientProvider).auth.currentUser;
+      if (user == null) return [];
+      return ref.watch(getJoinedServicesUseCaseProvider).call(user.id);
+    });
+
+final membershipEtaProvider = StreamProvider.autoDispose
+    .family<Map<String, dynamic>?, String>((ref, membershipId) {
+      return ref
+          .watch(supabaseClientProvider)
+          .from('membership_etas')
+          .stream(primaryKey: ['membership_id'])
+          .eq('membership_id', membershipId)
+          .map((rows) => rows.isEmpty ? null : rows.first);
+    });

@@ -27,13 +27,10 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   void initState() {
     super.initState();
     // Har 5 second check karo ke location purani to nahi ho gayi
-    _timer = Timer.periodic(
-      const Duration(seconds: 5),
-      (_) {
-        ref.invalidate(myJoinedServicesProvider);
-        setState(() {});
-      },
-    );
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      ref.invalidate(myJoinedServicesProvider);
+      setState(() {});
+    });
   }
 
   @override
@@ -65,7 +62,9 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
 
   Widget _body() {
     var status = widget.service.serviceStatus;
-    final list = ref.watch(myJoinedServicesProvider).value ?? const <JoinedTransportService>[];
+    final list =
+        ref.watch(myJoinedServicesProvider).value ??
+        const <JoinedTransportService>[];
     for (final s in list) {
       if (s.id == widget.service.id) status = s.serviceStatus;
     }
@@ -84,14 +83,50 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
 
         final age = DateTime.now().difference(point.recordedAt);
         if (age.inSeconds > 30) {
-          final time = TimeOfDay.fromDateTime(
-            point.recordedAt.toLocal(),
-          ).format(context);
+          final time = TimeOfDay.fromDateTime(point.recordedAt.toLocal())
+              .format(context);
           return _message('LOCATION UNAVAILABLE\nLast update: $time');
         }
 
-        return _LiveMap(position: LatLng(point.latitude, point.longitude));
+        return Column(
+          children: [
+            _etaBar(),
+            Expanded(
+              child: _LiveMap(
+                position: LatLng(point.latitude, point.longitude),
+              ),
+            ),
+          ],
+        );
       },
+    );
+  }
+
+  Widget _etaBar() {
+    final eta = ref.watch(membershipEtaProvider(widget.service.id)).value;
+    var text = 'ETA not available yet';
+
+    if (eta != null) {
+      final calculated = DateTime.parse(eta['calculated_at'] as String);
+      if (DateTime.now().difference(calculated).inMinutes < 3) {
+        final minutes = ((eta['duration_seconds'] as int) / 60).ceil();
+        final km = (eta['distance_m'] as num) / 1000;
+        text =
+            'Arriving in about $minutes min • '
+            '${km.toStringAsFixed(1)} km (estimate)';
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: AppColors.navy,
+        ),
+      ),
     );
   }
 
@@ -165,9 +200,7 @@ class _LiveMapState extends State<_LiveMap> {
             ),
           ],
         ),
-        SimpleAttributionLayer.singleLink(
-          text: '© OpenStreetMap contributors',
-        ),
+        SimpleAttributionLayer.singleLink(text: '© OpenStreetMap contributors'),
       ],
     );
   }
