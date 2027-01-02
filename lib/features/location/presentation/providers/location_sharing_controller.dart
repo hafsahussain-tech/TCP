@@ -8,6 +8,8 @@ import '../../data/services/location_permission_service.dart';
 import '../../domain/entities/location_point.dart';
 import 'location_providers.dart';
 
+import 'package:flutter/foundation.dart' show debugPrint;
+
 class LocationSharingState {
   final String? vehicleId; // null = sharing band
   final bool isBusy;
@@ -20,6 +22,7 @@ class LocationSharingState {
 
 class LocationSharingController extends Notifier<LocationSharingState> {
   StreamSubscription<Position>? _subscription;
+  DateTime? _lastEtaCall;
 
   @override
   LocationSharingState build() {
@@ -53,27 +56,28 @@ class LocationSharingController extends Notifier<LocationSharingState> {
 
       state = LocationSharingState(vehicleId: vehicleId);
 
-      _subscription = Geolocator.getPositionStream(
-        locationSettings: AndroidSettings(
-          accuracy: LocationAccuracy.high,
-          intervalDuration: const Duration(seconds: 5),
-          foregroundNotificationConfig: const ForegroundNotificationConfig(
-            notificationTitle: 'TCP is sharing your location',
-            notificationText: 'Open the app to stop sharing.',
-            enableWakeLock: true,
-            setOngoing: true,
-          ),
-        ),
-      ).listen(
-        (position) => _publish(vehicleId, position),
-        onError: (Object e) async {
-          await stop();
-          state = LocationSharingState(
-            vehicleId: state.vehicleId,
-            error: 'GPS stopped. Check your location settings.',
+      _subscription =
+          Geolocator.getPositionStream(
+            locationSettings: AndroidSettings(
+              accuracy: LocationAccuracy.high,
+              intervalDuration: const Duration(seconds: 5),
+              foregroundNotificationConfig: const ForegroundNotificationConfig(
+                notificationTitle: 'TCP is sharing your location',
+                notificationText: 'Open the app to stop sharing.',
+                enableWakeLock: true,
+                setOngoing: true,
+              ),
+            ),
+          ).listen(
+            (position) => _publish(vehicleId, position),
+            onError: (Object e) async {
+              await stop();
+              state = LocationSharingState(
+                vehicleId: state.vehicleId,
+                error: 'GPS stopped. Check your location settings.',
+              );
+            },
           );
-        },
-      );
     } catch (e) {
       state = LocationSharingState(error: e.toString());
     }
@@ -100,7 +104,9 @@ class LocationSharingController extends Notifier<LocationSharingState> {
 
   Future<void> _publish(String vehicleId, Position position) async {
     try {
-      await ref.read(publishLocationUseCaseProvider).call(
+      await ref
+          .read(publishLocationUseCaseProvider)
+          .call(
             vehicleId,
             LocationPoint(
               latitude: position.latitude,
@@ -111,7 +117,10 @@ class LocationSharingController extends Notifier<LocationSharingState> {
               recordedAt: position.timestamp,
             ),
           );
-      if (state.vehicleId == vehicleId && !state.isBusy && state.error != null) {
+      unawaited(_updateEta(vehicleId));
+      if (state.vehicleId == vehicleId &&
+          !state.isBusy &&
+          state.error != null) {
         state = LocationSharingState(vehicleId: vehicleId);
       }
     } catch (e) {
@@ -121,6 +130,22 @@ class LocationSharingController extends Notifier<LocationSharingState> {
           error: 'Location not sent. Check your internet.',
         );
       }
+    }
+  }
+
+  Future<void> _updateEta(String vehicleId) async {
+    final last = _lastEtaCall;
+    if (last != null && DateTime.now().difference(last).inSeconds < 60) return;
+    _lastEtaCall = DateTime.now();
+
+    try {
+      final response = await ref
+          .read(supabaseClientProvider)
+          .functions
+          .invoke('update-eta', body: {'vehicle_id': vehicleId});
+      debugPrint('ETA: ${response.data}');
+    } catch (e) {
+      debugPrint('ETA error: $e');
     }
   }
 
