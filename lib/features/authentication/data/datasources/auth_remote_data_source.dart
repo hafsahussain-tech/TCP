@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../../core/errors/app_exception.dart';
 import '../models/user_model.dart';
+import '../../../notifications/data/datasources/push_registration_service.dart';
 
 abstract class AuthRemoteDataSource {
   Future<UserModel> login({required String email, required String password});
@@ -74,6 +74,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> logout() async {
+    await PushRegistrationService.remove();
     await client.auth.signOut();
   }
 
